@@ -4,7 +4,7 @@
 
 # PicoEngine SDK
 
-**Modern GPU-driven bindless rendering engine.**
+**PicoEngine Software Development Kit.**
 
 ![Preview](https://img.shields.io/badge/platform-Windows/Linux-4D8CD1?style=flat-square)
 ![Graphics](https://img.shields.io/badge/graphics-D3D12%20%7C%20Vulkan-FF994D?style=flat-square)
