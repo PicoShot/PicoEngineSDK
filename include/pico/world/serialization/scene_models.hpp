@@ -51,6 +51,7 @@ public:
 
     [[nodiscard]] MaterialRef find_material_asset(AssetId id) const noexcept;
     [[nodiscard]] std::optional<AssetId> identify_material(const MaterialRef& material) const;
+    [[nodiscard]] std::vector<MaterialRef> drawn_materials() const;
     [[nodiscard]] Result<MaterialRef> own_material(const MeshRef& mesh) const;
     [[nodiscard]] bool is_missing(const MeshReference& mesh) const;
     [[nodiscard]] bool is_missing(const MaterialReference& material) const;

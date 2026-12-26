@@ -38,6 +38,7 @@ struct ViewportOptions
     bool allow_middle_drag = true;
     bool allow_right_drag = true;
     bool capture_wheel = false;
+    bool take_keyboard = false;
     std::string_view empty_label = "No viewport output";
 };
 

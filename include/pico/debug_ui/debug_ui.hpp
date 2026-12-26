@@ -2,7 +2,6 @@
 
 #include <pico/core/api.hpp>
 #include <pico/core/result.hpp>
-#include <pico/debug_ui/detail/debug_ui_fonts.hpp>
 #include <pico/gui/external_file_drag.hpp>
 #include <pico/platform/event_filter.hpp>
 
@@ -17,6 +16,11 @@ class FileSystem;
 class InputSystem;
 class Renderer;
 class Window;
+
+namespace detail
+{
+class GuiContext;
+}
 
 class PICO_API DebugUi final : private detail::EventFilter
 {
@@ -33,19 +37,17 @@ private:
     friend class Application;
 
     [[nodiscard]] static Result<std::unique_ptr<DebugUi>> create(Window& window, Renderer& renderer,
-                                                                 const InputSystem& input, const FileSystem& files);
-    DebugUi(Window& window, Renderer& renderer, const InputSystem& input) noexcept
-        : window_(window), renderer_(renderer), input_(input)
-    {
-    }
+                                                                 const InputSystem& input, const FileSystem& files,
+                                                                 bool remember_layout);
+    DebugUi(Window& window, Renderer& renderer, const InputSystem& input,
+            std::unique_ptr<detail::GuiContext> context) noexcept;
 
     [[nodiscard]] bool begin_frame();
     void end_frame();
-    void apply_display_scale(float scale);
 
     void observe(const SDL_Event& event) override;
     void observe_file_drop(const SDL_Event& event);
-    [[nodiscard]] bool captures(const Event& event) const override;
+    [[nodiscard]] bool captures(const Event& event) override;
 
     struct PendingMouseWarp
     {
@@ -57,10 +59,9 @@ private:
     Renderer& renderer_;
     const InputSystem& input_;
     std::string ini_path_;
-    detail::DebugUiFonts fonts_;
+    std::unique_ptr<detail::GuiContext> context_;
     std::optional<PendingMouseWarp> pending_warp_;
     gui::ExternalFileDrag external_file_drag_;
-    float display_scale_ = 0.0f;
     bool visible_ = true;
     bool in_frame_ = false;
 };

@@ -11,6 +11,7 @@
 
 #include <chrono>
 #include <memory>
+#include <vector>
 
 namespace pico
 {
@@ -32,7 +33,8 @@ public:
 
     void pump_events(LayerStack& layers);
     void wait_for_events(std::chrono::milliseconds timeout);
-    void set_event_filter(detail::EventFilter* filter) noexcept { filter_ = filter; }
+    void add_event_filter(detail::EventFilter& filter);
+    void remove_event_filter(detail::EventFilter& filter);
 
 private:
     struct SdlSession
@@ -46,11 +48,13 @@ private:
 
     explicit Platform(GraphicsApi graphics_api);
 
+    [[nodiscard]] bool captured_by_filters(const Event& event);
+
     SdlSession sdl_;
     WindowSystem windows_;
     std::unique_ptr<detail::InputBackend> input_backend_;
     InputSystem input_;
-    detail::EventFilter* filter_ = nullptr;
+    std::vector<detail::EventFilter*> filters_;
 };
 
 }

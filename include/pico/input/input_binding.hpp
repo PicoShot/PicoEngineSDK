@@ -1,5 +1,6 @@
 #pragma once
 
+#include <pico/assets/asset_id.hpp>
 #include <pico/core/api.hpp>
 #include <pico/input/input_control.hpp>
 #include <pico/input/input_processor.hpp>
@@ -22,10 +23,20 @@ enum class BindingType : std::uint8_t
     MODIFIER,
 };
 
+struct BindingPartLimits
+{
+    std::size_t min = 1;
+    std::size_t max = 1;
+};
+
+[[nodiscard]] PICO_API BindingPartLimits binding_part_limits(BindingType type) noexcept;
+
 struct BindingPart
 {
     InputControl control;
     InputControl override_control;
+
+    bool operator==(const BindingPart&) const = default;
 
     [[nodiscard]] InputControl effective() const noexcept
     {
@@ -37,10 +48,13 @@ struct InputBinding
 {
     static constexpr std::size_t MAX_PARTS = 4;
 
+    AssetId id;
     BindingType type = BindingType::CONTROL;
     std::array<BindingPart, MAX_PARTS> slots{};
     std::uint8_t part_count = 0;
     std::vector<InputProcessor> processors;
+
+    bool operator==(const InputBinding&) const = default;
 
     [[nodiscard]] std::span<const BindingPart> parts() const noexcept { return {slots.data(), part_count}; }
     [[nodiscard]] std::span<BindingPart> parts() noexcept { return {slots.data(), part_count}; }

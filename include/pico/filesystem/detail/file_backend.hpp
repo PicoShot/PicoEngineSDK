@@ -21,7 +21,8 @@ public:
     virtual ~OpenFile() = default;
 
     [[nodiscard]] virtual std::uint64_t size() const noexcept = 0;
-    [[nodiscard]] virtual Result<std::size_t> read_at(std::uint64_t offset, std::span<std::byte> buffer) = 0;
+    [[nodiscard]] virtual std::uint64_t write_stamp() const noexcept { return 0; }
+    [[nodiscard]] virtual Result<std::size_t> read_at(std::uint64_t offset, std::span<std::byte> buffer) const = 0;
 };
 
 class FileBackend

@@ -52,6 +52,7 @@ template <class Enum> struct Enumerator
 {
     Enum value;
     std::string_view name;
+    std::string_view former_name = {};
 };
 
 template <class Enum, std::size_t Count> struct EnumDescription
@@ -92,6 +93,20 @@ template <class T>
 concept ReflectedStruct = Reflected<T> && std::is_class_v<T>;
 
 template <Reflected T> inline constexpr auto description_of = describe(type_tag<T>);
+
+template <ReflectedEnum Enum> inline constexpr auto enumerators_of = description_of<Enum>.enumerators;
+
+template <ReflectedEnum Enum> [[nodiscard]] constexpr std::string_view name_of(Enum value) noexcept
+{
+    for (const auto& enumerator : enumerators_of<Enum>)
+    {
+        if (enumerator.value == value)
+        {
+            return enumerator.name;
+        }
+    }
+    return {};
+}
 
 template <ReflectedStruct T, class Visit> constexpr void for_each_field(Visit&& visit)
 {

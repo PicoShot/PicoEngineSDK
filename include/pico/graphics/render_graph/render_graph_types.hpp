@@ -77,6 +77,12 @@ enum class RgLoadOp : std::uint8_t
     DONT_CARE,
 };
 
+enum class RgDrawGroup : std::uint8_t
+{
+    SCENE,
+    INTERFACE,
+};
+
 struct RgColorTarget
 {
     RgTexture texture;

@@ -17,6 +17,8 @@ enum class FieldKind : std::uint8_t
     QUAT,
     STRING,
     ENUM,
+    ASSET,
+    ENTITY,
     OBJECT,
 };
 

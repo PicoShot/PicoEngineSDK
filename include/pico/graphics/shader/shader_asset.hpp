@@ -25,10 +25,18 @@ struct ShaderVariantCode
     std::vector<ShaderEntryPoint> entry_points;
 };
 
+struct SurfacePassShader
+{
+    SurfacePass pass = SurfacePass::DEPTH;
+    ShaderVariantCode code;
+    ShaderReflection reflection;
+};
+
 struct ShaderAsset
 {
     std::vector<ShaderVariantCode> variants;
     ShaderReflection reflection;
+    std::vector<SurfacePassShader> surface_passes;
 
     [[nodiscard]] PICO_API bool has_stage(ShaderStage stage) const noexcept;
     [[nodiscard]] const ShaderVariantCode& variant(ShaderFeatureMask features) const noexcept

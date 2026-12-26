@@ -74,8 +74,23 @@ public:
         return value;
     }
 
+    void abandon_result() noexcept { settle(); }
+
 protected:
+    void publish(Value&& value) { value_.emplace(std::move(value)); }
+
+    void settle() noexcept
+    {
+        const bool other_side_settled = settled_.exchange(true, std::memory_order_acq_rel);
+        if (other_side_settled)
+        {
+            value_.reset();
+        }
+    }
+
+private:
     std::optional<Value> value_;
+    std::atomic<bool> settled_{false};
 };
 
 template <class Function, class Value = std::invoke_result_t<Function&>>
@@ -91,8 +106,9 @@ public:
 private:
     void execute() override
     {
-        this->value_.emplace((*function_)());
+        this->publish((*function_)());
         function_.reset();
+        this->settle();
     }
 
     std::optional<Function> function_;

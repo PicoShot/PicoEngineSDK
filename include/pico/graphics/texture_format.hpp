@@ -27,12 +27,14 @@ enum class TextureFormat : std::uint8_t
     R8_UNORM,
     R32_UINT,
     RG32_FLOAT,
+    BC6H_UFLOAT,
 };
 
 [[nodiscard]] constexpr bool is_block_compressed(TextureFormat format) noexcept
 {
     return format == TextureFormat::BC4_UNORM || format == TextureFormat::BC5_UNORM ||
-           format == TextureFormat::BC7_UNORM || format == TextureFormat::BC7_SRGB;
+           format == TextureFormat::BC7_UNORM || format == TextureFormat::BC7_SRGB ||
+           format == TextureFormat::BC6H_UFLOAT;
 }
 
 [[nodiscard]] constexpr std::uint32_t texture_block_extent(TextureFormat format) noexcept
@@ -65,6 +67,7 @@ enum class TextureFormat : std::uint8_t
         return 8u;
     case TextureFormat::RGBA32_FLOAT:
     case TextureFormat::BC5_UNORM:
+    case TextureFormat::BC6H_UFLOAT:
     case TextureFormat::BC7_UNORM:
     case TextureFormat::BC7_SRGB:
         return 16u;
@@ -123,6 +126,8 @@ enum class TextureFormat : std::uint8_t
         return "BC4_UNORM";
     case TextureFormat::BC5_UNORM:
         return "BC5_UNORM";
+    case TextureFormat::BC6H_UFLOAT:
+        return "BC6H_UFLOAT";
     case TextureFormat::BC7_UNORM:
         return "BC7_UNORM";
     case TextureFormat::BC7_SRGB:
@@ -140,5 +145,6 @@ enum class SamplerType : std::uint8_t
 };
 
 inline constexpr std::uint32_t SAMPLER_TYPE_COUNT = 4;
+inline constexpr std::uint32_t MAX_TEXTURE_ANISOTROPY = 16;
 
 }

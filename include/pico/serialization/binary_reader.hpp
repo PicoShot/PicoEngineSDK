@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -36,8 +37,25 @@ public:
 
     [[nodiscard]] std::vector<std::byte> read_bytes()
     {
-        const auto bytes = take(read<std::uint64_t>());
+        const auto bytes = view_bytes();
         return {bytes.begin(), bytes.end()};
+    }
+
+    [[nodiscard]] std::span<const std::byte> view_bytes() noexcept { return take(read<std::uint64_t>()); }
+
+    template <class T>
+        requires std::is_trivially_copyable_v<T>
+    [[nodiscard]] std::vector<T> read_array()
+    {
+        const auto bytes = view_bytes();
+        if (bytes.size() % sizeof(T) != 0)
+        {
+            ok_ = false;
+            return {};
+        }
+        std::vector<T> values(bytes.size() / sizeof(T));
+        std::ranges::copy(bytes, std::as_writable_bytes(std::span(values)).begin());
+        return values;
     }
 
     [[nodiscard]] bool ok() const noexcept { return ok_; }

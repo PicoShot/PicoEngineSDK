@@ -4,6 +4,7 @@
 #include <pico/core/result.hpp>
 #include <pico/graphics/material/material.hpp>
 #include <pico/graphics/mesh/mesh.hpp>
+#include <pico/graphics/outline.hpp>
 #include <pico/graphics/render_layers.hpp>
 #include <pico/math/types.hpp>
 
@@ -35,9 +36,10 @@ struct RenderObjectDesc
     MaterialRef material;
     Mat4 transform{1.0f};
     std::uint32_t pick_id = 0;
-    RenderLayerMask layers = DEFAULT_RENDER_LAYERS;
+    RenderLayer layer;
     bool pickable = true;
-    bool outlined = false;
+    bool is_movable = false;
+    OutlineStyle outline = OutlineStyle::NONE;
 };
 
 class PICO_API RenderScene
@@ -57,8 +59,8 @@ public:
     void set_transform(RenderObjectId id, const Mat4& transform);
     void set_mesh(RenderObjectId id, MeshRef mesh);
     void set_material(RenderObjectId id, MaterialRef material);
-    void set_layers(RenderObjectId id, RenderLayerMask layers);
-    void set_outlined(RenderObjectId id, bool outlined);
+    void set_layer(RenderObjectId id, RenderLayer layer);
+    void set_outline(RenderObjectId id, OutlineStyle style);
     [[nodiscard]] bool has_outlined_objects() const noexcept { return outlined_count_ > 0; }
 
     [[nodiscard]] std::optional<std::uint32_t> pick_id_for_slot(std::uint32_t slot) const noexcept;
@@ -73,9 +75,11 @@ private:
         std::uint64_t material_state_revision = 0;
         std::uint32_t generation = 0;
         std::uint32_t pick_id = 0;
-        RenderLayerMask layers = DEFAULT_RENDER_LAYERS;
+        RenderLayer layer;
         bool pickable = true;
-        bool outlined = false;
+        bool is_movable = false;
+        bool is_moving = false;
+        OutlineStyle outline = OutlineStyle::NONE;
         bool alive = false;
     };
 
@@ -86,7 +90,7 @@ private:
     void remove_transparent(std::uint32_t index);
     void rebatch(std::uint32_t index);
     void sync_material_states();
-    void assign_outlined(Object& object, bool outlined) noexcept;
+    void assign_outline(Object& object, OutlineStyle style) noexcept;
 
     std::vector<Object> objects_;
     std::vector<detail::GpuObjectData> gpu_data_;

@@ -2,6 +2,7 @@
 
 #include <pico/graphics/material/material.hpp>
 #include <pico/graphics/mesh/mesh.hpp>
+#include <pico/graphics/render_layers.hpp>
 #include <pico/reflection/describe.hpp>
 #include <pico/world/components/component_categories.hpp>
 
@@ -13,6 +14,7 @@ struct MeshRenderer
     MeshRef mesh;
     MaterialRef material;
     bool enabled = true;
+    RenderLayer layer{};
 };
 
 constexpr auto describe(reflect::TypeTag<MeshRenderer>)

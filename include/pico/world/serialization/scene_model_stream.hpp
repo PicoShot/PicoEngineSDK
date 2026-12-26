@@ -18,7 +18,7 @@ class PICO_API SceneModelStream
 {
 public:
     const ModelHandle& track(AssetId id, ModelAssets& assets, SceneModels& models);
-    [[nodiscard]] bool update(World& world, SceneModels& models);
+    [[nodiscard]] bool bind_loaded(SceneModels& models);
     [[nodiscard]] std::size_t loading_count() const;
 
 private:

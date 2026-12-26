@@ -6,6 +6,7 @@
 #include <pico/gui/detail/tables.hpp>
 #include <pico/gui/drawing.hpp>
 #include <initializer_list>
+#include <optional>
 #include <source_location>
 #include <type_traits>
 
@@ -68,11 +69,14 @@ struct WindowOptions
     Window flags{};
     bool borderless_content = false;
     glm::vec2 initial_size{};
+    std::optional<glm::vec2> initial_position{};
 };
 inline void window(const char* title, WindowOptions options, auto&& body)
 {
     if (options.initial_size.x > 0 || options.initial_size.y > 0)
         initial_window_size(options.initial_size);
+    if (options.initial_position)
+        initial_window_position(*options.initial_position);
     if (options.borderless_content)
         push_style_var(Style::WindowPadding, {0, 0});
     bool visible = begin_window(title, options.open, options.flags);
@@ -360,6 +364,7 @@ struct ConfirmationOptions
 PICO_API bool confirm_dialog(const char* name, const char* message, ConfirmationOptions options = {});
 PICO_API bool begin_modal(const char* name, ModalOptions options = {});
 PICO_API void close_popup();
+[[nodiscard]] PICO_API bool is_popup_open(const char* name);
 inline void modal(const char* name, ModalOptions options, auto&& body)
 {
     if (begin_modal(name, options))

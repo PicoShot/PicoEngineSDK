@@ -45,7 +45,4 @@ inline constexpr std::uint32_t TEXTURE_ASSET_BYTES_PER_PIXEL = 4;
     return texture_mip_row_pitch(format, width, level) * blocks_y;
 }
 
-[[nodiscard]] PICO_API std::vector<std::byte> serialize(const TextureAsset& asset);
-[[nodiscard]] PICO_API Result<TextureAsset> deserialize_texture_asset(std::span<const std::byte> data);
-
 }

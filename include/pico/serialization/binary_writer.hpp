@@ -36,6 +36,13 @@ public:
         write_raw(data);
     }
 
+    template <class T>
+        requires std::is_trivially_copyable_v<T>
+    void write_array(const std::vector<T>& values)
+    {
+        write_bytes(std::as_bytes(std::span(values)));
+    }
+
     [[nodiscard]] std::span<const std::byte> bytes() const noexcept { return bytes_; }
     [[nodiscard]] std::vector<std::byte> take() noexcept { return std::move(bytes_); }
 

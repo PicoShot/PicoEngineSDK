@@ -8,6 +8,7 @@
 #include <pico/graphics/light.hpp>
 #include <pico/graphics/outline.hpp>
 #include <pico/graphics/shapes/shape_style.hpp>
+#include <pico/graphics/sky/sky.hpp>
 #include <pico/graphics/ssr.hpp>
 #include <pico/graphics/volumetric_fog.hpp>
 
@@ -16,7 +17,7 @@ namespace pico
 
 struct ViewEffects
 {
-    SkySettings sky{};
+    Sky sky{};
     AmbientLight ambient{
         .sky_color = {0.15f, 0.16f, 0.18f},
         .ground_color = {0.08f, 0.08f, 0.08f},

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <pico/core/api.hpp>
+#include <pico/graphics/shader/surface_pass.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -56,6 +57,8 @@ enum class ShaderSpace : std::uint8_t
 };
 
 inline constexpr std::uint32_t SHADER_SPACE_COUNT = 4;
+inline constexpr std::uint32_t CUBEMAP_TABLE_REGISTER_SPACE = 4;
+inline constexpr std::string_view CUBEMAP_TABLE_NAME = "pico_cubemaps";
 inline constexpr std::uint32_t MAX_PUSH_CONSTANT_BYTES = 128;
 inline constexpr std::uint32_t MAX_SHADER_FEATURES = 6;
 
@@ -153,6 +156,7 @@ struct ShaderReflection
     std::vector<ShaderBlock> blocks;
     std::optional<ShaderBlock> material;
     MaterialSurfaceLayout material_surface = MaterialSurfaceLayout::MESH;
+    std::optional<SurfaceTraits> surface;
     std::vector<std::string> features;
     bool texture_table = false;
 

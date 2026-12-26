@@ -2,6 +2,7 @@
 
 #include <concepts>
 #include <cstdint>
+#include <span>
 #include <string_view>
 #include <type_traits>
 
@@ -41,8 +42,10 @@ struct FieldHints
     bool angle_degrees = false;
     bool read_only = false;
     bool hidden = false;
+    bool render_layers = false;
     ShowCondition shown_when;
     std::string_view former_name;
+    std::string_view tooltip;
 };
 
 struct TypeHints
@@ -50,6 +53,9 @@ struct TypeHints
     std::string_view display_name;
     std::string_view category;
     std::string_view former_name;
+    std::span<const std::string_view> removed_fields;
+    bool remembered = false;
+    bool remembered_with_transform = false;
 };
 
 namespace detail
@@ -60,14 +66,14 @@ namespace detail
 }
 }
 
-[[nodiscard]] constexpr ShowCondition when(std::string_view bool_field) noexcept
+[[nodiscard]] constexpr ShowCondition when(std::string_view bool_or_asset_field) noexcept
 {
-    return {bool_field, detail::condition_bit(1)};
+    return {bool_or_asset_field, detail::condition_bit(1)};
 }
 
-[[nodiscard]] constexpr ShowCondition when_not(std::string_view bool_field) noexcept
+[[nodiscard]] constexpr ShowCondition when_not(std::string_view bool_or_asset_field) noexcept
 {
-    return {bool_field, detail::condition_bit(0)};
+    return {bool_or_asset_field, detail::condition_bit(0)};
 }
 
 template <class Enum, class... MoreEnums>

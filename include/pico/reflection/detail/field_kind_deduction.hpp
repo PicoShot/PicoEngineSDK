@@ -1,5 +1,6 @@
 #pragma once
 
+#include <pico/assets/asset_ref.hpp>
 #include <pico/math/types.hpp>
 #include <pico/reflection/describe.hpp>
 #include <pico/reflection/field_kind.hpp>
@@ -7,6 +8,11 @@
 #include <cstdint>
 #include <string>
 #include <type_traits>
+
+namespace pico
+{
+class Entity;
+}
 
 namespace pico::reflect::detail
 {
@@ -50,6 +56,14 @@ template <class Value> [[nodiscard]] consteval FieldKind field_kind_of()
     else if constexpr (std::is_same_v<Value, std::string>)
     {
         return FieldKind::STRING;
+    }
+    else if constexpr (IS_ASSET_REF<Value>)
+    {
+        return FieldKind::ASSET;
+    }
+    else if constexpr (std::is_same_v<Value, Entity>)
+    {
+        return FieldKind::ENTITY;
     }
     else if constexpr (ReflectedEnum<Value>)
     {

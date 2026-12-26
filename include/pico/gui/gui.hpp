@@ -155,6 +155,7 @@ struct ComponentCardOptions
     const char* icon = nullptr;
     bool* enabled = nullptr;
     bool default_open = true;
+    bool changed = false;
 };
 
 namespace detail
@@ -178,6 +179,22 @@ inline void component_card(const char* label, ComponentCardOptions options, auto
 {
     component_card(label, options, body, nullptr);
 }
+namespace detail
+{
+PICO_API void begin_changed_field();
+PICO_API bool end_changed_field(const char* id);
+}
+inline void changed_field(const char* id, auto&& field, auto&& menu)
+{
+    detail::begin_changed_field();
+    field();
+    if (detail::end_changed_field(id))
+    {
+        menu();
+        end_popup();
+    }
+}
+
 struct ListItemOptions
 {
     const char* icon = nullptr;
@@ -251,6 +268,20 @@ struct LayerOption
     const char* name;
 };
 PICO_API Interaction layer_mask_dropdown(const char* label, std::uint32_t& mask, std::span<const LayerOption> layers);
+struct MultiSelectItem
+{
+    const char* name;
+    std::string_view note{};
+    bool selected = false;
+    bool locked = false;
+};
+struct MultiSelectAll
+{
+    const char* name;
+    bool& selected;
+};
+PICO_API Interaction multi_select_dropdown(const char* label, const char* summary, MultiSelectAll all,
+                                           std::span<MultiSelectItem> items);
 struct DropdownSearch
 {
     std::string query;
@@ -259,7 +290,12 @@ struct DropdownSearch
 };
 PICO_API Interaction searchable_dropdown(const char* label, int& index, std::span<const char* const> items,
                                          DropdownSearch& search);
-PICO_API Interaction image(ImageRef image, glm::vec2 extent);
+struct ImageRegion
+{
+    glm::vec2 min{0.f};
+    glm::vec2 max{1.f};
+};
+PICO_API Interaction image(ImageRef image, glm::vec2 extent, ImageRegion region = {});
 struct FittedImageOptions
 {
     Length width = fill;
@@ -274,7 +310,6 @@ struct TooltipOptions
     const char* icon = nullptr;
     const char* shortcut = nullptr;
 };
-PICO_API void tooltip(const char* value);
 PICO_API void item_tooltip(TooltipOptions options, std::string_view description);
 PICO_API Interaction icon_button(const char* icon, ButtonOptions options = {});
 inline auto search(std::string& value)

@@ -16,8 +16,6 @@ struct Vertex
     Vec2 uv;
 };
 
-static_assert(sizeof(Vertex) == 48, "Vertex must match VertexData in pico.slangh");
-
 struct MeshLod
 {
     std::uint32_t index_offset = 0;

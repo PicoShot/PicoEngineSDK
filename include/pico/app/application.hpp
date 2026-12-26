@@ -3,10 +3,13 @@
 #include <pico/core/api.hpp>
 #include <pico/core/layer_stack.hpp>
 #include <pico/assets/asset_manager.hpp>
+#include <pico/assets/package/asset_package.hpp>
+#include <pico/audio/audio.hpp>
 #include <pico/core/result.hpp>
 #include <pico/core/time.hpp>
 #include <pico/debug_ui/debug_ui.hpp>
 #include <pico/filesystem/file_system.hpp>
+#include <pico/filesystem/organization.hpp>
 #include <pico/graphics/renderer.hpp>
 #include <pico/graphics/settings/render_settings_registry.hpp>
 #include <pico/input/input_system.hpp>
@@ -26,6 +29,10 @@
 namespace pico
 {
 
+class LogSink;
+class SkyTextureAssets;
+class TextureStreamer;
+
 namespace detail
 {
 class WorldRenderBridge;
@@ -33,21 +40,25 @@ class WorldRenderBridge;
 
 struct ApplicationDesc
 {
+    std::string organization{DEFAULT_ORGANIZATION};
     std::string name = "PicoApp";
     WindowDesc window;
-    GraphicsApi graphics_api = DEFAULT_GRAPHICS_API;
+    std::optional<GraphicsApi> graphics_api;
     RendererDesc renderer;
     float max_delta_seconds = 0.1f;
     bool freeze_time = false;
     WorldDesc world;
     PhysicsDesc physics;
+    AudioDesc audio;
     bool scene_driven_effects = false;
     bool submit_world_cameras = true;
+    bool wait_for_pipelines = false;
     bool simulation_paused = false;
     std::string engine_assets = "engine";
     std::string project_assets;
     std::string editor_assets;
-    std::string asset_package;
+    std::optional<AssetPackage> asset_package;
+    std::string log_file;
 };
 
 class PICO_API Application
@@ -66,7 +77,9 @@ public:
     [[nodiscard]] Window& window() noexcept;
     [[nodiscard]] Renderer& renderer() noexcept;
     [[nodiscard]] World& world() noexcept;
+    [[nodiscard]] TextureStreamer& texture_streamer() noexcept;
     [[nodiscard]] Physics& physics() noexcept;
+    [[nodiscard]] Audio& audio() noexcept;
     [[nodiscard]] InputSystem& input() noexcept;
     [[nodiscard]] DebugUi& debug_ui() noexcept;
     [[nodiscard]] JobSystem& jobs() noexcept { return jobs_; }
@@ -83,12 +96,22 @@ public:
 
 protected:
     virtual Result<> on_prepare_assets() { return {}; }
+    virtual void on_configure_graphics(WindowDesc& window, RendererDesc& renderer)
+    {
+        (void)window;
+        (void)renderer;
+    }
     virtual Result<> on_init() { return {}; }
     virtual void on_shutdown() {}
 
 private:
     [[nodiscard]] Result<> start();
+    [[nodiscard]] Result<> open_log_file();
+    [[nodiscard]] Result<> start_graphics();
+    [[nodiscard]] Result<> open_graphics(GraphicsApi api);
+    void close_graphics();
     void run_frames();
+    void update_audio(float delta_seconds, bool minimized);
     [[nodiscard]] Result<> render_frame();
     void reload_changed_project_shaders();
     void stop();
@@ -96,6 +119,7 @@ private:
     ApplicationDesc desc_;
     JobSystem jobs_;
     FileSystem files_;
+    std::shared_ptr<LogSink> log_file_;
     AssetManager asset_manager_{files_, jobs_};
     reflect::TypeRegistry types_;
     ComponentRegistry components_{types_};
@@ -103,10 +127,13 @@ private:
     std::unique_ptr<Platform> platform_;
     Window* window_ = nullptr;
     std::unique_ptr<Renderer> renderer_;
+    std::unique_ptr<TextureStreamer> texture_streamer_;
+    std::unique_ptr<SkyTextureAssets> sky_textures_;
     std::unique_ptr<DebugUi> debug_ui_;
     std::unique_ptr<World> world_;
     Physics* physics_ = nullptr;
     std::unique_ptr<detail::WorldRenderBridge> world_bridge_;
+    std::unique_ptr<Audio> audio_;
     LayerStack layers_;
     bool running_ = false;
     bool simulation_paused_ = false;

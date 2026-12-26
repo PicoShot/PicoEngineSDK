@@ -10,15 +10,14 @@
 namespace pico
 {
 
-inline constexpr std::uint32_t CSM_CASCADE_COUNT = 4;
-inline constexpr std::uint32_t CSM_CASCADE_RESOLUTION = 2048;
-inline constexpr std::uint32_t CSM_ATLAS_RESOLUTION = CSM_CASCADE_RESOLUTION * 2;
+inline constexpr std::uint32_t MAX_SHADOW_CASCADES = 4;
+inline constexpr float DEFAULT_SHADOW_DEPTH_BIAS = 2.0f;
+inline constexpr float DEFAULT_SHADOW_NORMAL_BIAS = 1.5f;
 
-inline constexpr std::uint32_t LOCAL_SHADOW_TILE_RESOLUTION = 1024;
-inline constexpr std::uint32_t LOCAL_SHADOW_TILES_PER_ROW = 4;
-inline constexpr std::uint32_t MAX_LOCAL_SHADOW_TILES = LOCAL_SHADOW_TILES_PER_ROW * LOCAL_SHADOW_TILES_PER_ROW;
-inline constexpr std::uint32_t LOCAL_SHADOW_ATLAS_RESOLUTION =
-    LOCAL_SHADOW_TILE_RESOLUTION * LOCAL_SHADOW_TILES_PER_ROW;
+inline constexpr float DEFAULT_SUN_SHADOW_DISTANCE = 300.0f;
+inline constexpr float SUN_ANGULAR_SIZE = 0.00925f;
+
+inline constexpr std::uint32_t MAX_LOCAL_SHADOW_TILES = 64;
 
 inline constexpr std::uint32_t CLUSTER_GRID_X = 16;
 inline constexpr std::uint32_t CLUSTER_GRID_Y = 9;
@@ -34,26 +33,29 @@ struct DirectionalLightDesc
     Vec3 color{1.0f, 1.0f, 1.0f};
     float intensity = 3.0f;
     bool cast_shadows = true;
-    float shadow_distance = 80.0f;
-    float shadow_bias = 0.0005f;
-    float shadow_normal_bias = 1.5f;
-    RenderLayerMask layers = DEFAULT_RENDER_LAYERS;
+    float shadow_distance = DEFAULT_SUN_SHADOW_DISTANCE;
+    float angular_size = SUN_ANGULAR_SIZE;
+    float shadow_depth_bias = DEFAULT_SHADOW_DEPTH_BIAS;
+    float shadow_normal_bias = DEFAULT_SHADOW_NORMAL_BIAS;
+    RenderLayerMask layers = ALL_GAME_LAYERS;
 };
 
 struct PointLightDesc
 {
+    std::uint64_t id = 0;
     Vec3 position{0.0f};
     Vec3 color{1.0f, 1.0f, 1.0f};
     float intensity = 20.0f;
     float range = 10.0f;
     bool cast_shadows = false;
-    float shadow_bias = 0.0005f;
-    float shadow_normal_bias = 1.5f;
-    RenderLayerMask layers = DEFAULT_RENDER_LAYERS;
+    float shadow_depth_bias = DEFAULT_SHADOW_DEPTH_BIAS;
+    float shadow_normal_bias = DEFAULT_SHADOW_NORMAL_BIAS;
+    RenderLayerMask layers = ALL_GAME_LAYERS;
 };
 
 struct SpotLightDesc
 {
+    std::uint64_t id = 0;
     Vec3 position{0.0f};
     Vec3 direction{0.0f, -1.0f, 0.0f};
     Vec3 color{1.0f, 1.0f, 1.0f};
@@ -62,9 +64,9 @@ struct SpotLightDesc
     float inner_cone_angle = 0.34906585f;
     float outer_cone_angle = 0.61086524f;
     bool cast_shadows = false;
-    float shadow_bias = 0.0005f;
-    float shadow_normal_bias = 1.5f;
-    RenderLayerMask layers = DEFAULT_RENDER_LAYERS;
+    float shadow_depth_bias = DEFAULT_SHADOW_DEPTH_BIAS;
+    float shadow_normal_bias = DEFAULT_SHADOW_NORMAL_BIAS;
+    RenderLayerMask layers = ALL_GAME_LAYERS;
 };
 
 struct AmbientLight
@@ -75,18 +77,6 @@ struct AmbientLight
     bool operator==(const AmbientLight&) const = default;
 };
 
-struct SkySettings
-{
-    bool enabled = false;
-    Vec3 zenith_color{0.07f, 0.22f, 0.58f};
-    Vec3 horizon_color{0.55f, 0.70f, 0.88f};
-    Vec3 ground_color{0.11f, 0.10f, 0.09f};
-    float intensity = 1.0f;
-    float sun_disk_intensity = 12.0f;
-    float sun_disk_size = 0.025f;
-    bool operator==(const SkySettings&) const = default;
-};
-
 constexpr auto describe(reflect::TypeTag<AmbientLight>)
 {
     return reflect::type<AmbientLight>(
@@ -94,20 +84,6 @@ constexpr auto describe(reflect::TypeTag<AmbientLight>)
         reflect::field<&AmbientLight::sky_color>("sky_color", {.color = true}),
         reflect::field<&AmbientLight::ground_color>("ground_color", {.color = true}),
         reflect::field<&AmbientLight::intensity>("intensity", {.display_range = {0.0f, 2.0f}}));
-}
-
-constexpr auto describe(reflect::TypeTag<SkySettings>)
-{
-    return reflect::type<SkySettings>(
-        "SkySettings", {.display_name = "Sky", .category = render_settings_categories::ENVIRONMENT},
-        reflect::field<&SkySettings::enabled>("enabled"),
-        reflect::field<&SkySettings::zenith_color>("zenith_color", {.color = true}),
-        reflect::field<&SkySettings::horizon_color>("horizon_color", {.color = true}),
-        reflect::field<&SkySettings::ground_color>("ground_color", {.color = true}),
-        reflect::field<&SkySettings::intensity>("intensity", {.display_range = {0.0f, 4.0f}}),
-        reflect::field<&SkySettings::sun_disk_intensity>("sun_disk_intensity", {.display_range = {0.0f, 50.0f}}),
-        reflect::field<&SkySettings::sun_disk_size>("sun_disk_size",
-                                                    {.display_range = {0.001f, 0.1f}, .display_format = "%.3f"}));
 }
 
 }

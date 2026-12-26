@@ -16,6 +16,20 @@ struct GpuPassTime
     float ms = 0.0f;
 };
 
+struct PassDraws
+{
+    const char* name = nullptr;
+    std::uint32_t cpu_requests = 0;
+    std::uint32_t gpu_draws = 0;
+};
+
+struct DrawStats
+{
+    std::uint32_t cpu_requests = 0;
+    std::uint32_t gpu_draws = 0;
+    std::uint32_t interface_draws = 0;
+};
+
 struct RenderStats
 {
     static constexpr std::uint32_t GPU_TIME_WINDOW = 30;
@@ -24,6 +38,8 @@ struct RenderStats
     std::array<std::uint32_t, MAX_MESH_LODS> visible_by_lod{};
     std::uint32_t drawn_triangles = 0;
     std::uint32_t lod0_triangles = 0;
+    DrawStats draws;
+    std::vector<PassDraws> pass_draws;
     bool auto_exposure_active = false;
     float adapted_exposure = 1.0f;
     float adapted_luminance = 0.18f;

@@ -6,6 +6,7 @@ namespace pico::gui
 {
 PICO_API bool begin_window(const char* title, bool* open = nullptr, Window flags = {});
 PICO_API void initial_window_size(glm::vec2 size);
+PICO_API void initial_window_position(glm::vec2 position);
 PICO_API bool is_window_docked();
 PICO_API bool dock_tab_double_clicked();
 PICO_API void end_window();

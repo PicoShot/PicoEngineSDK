@@ -12,8 +12,8 @@ class EventFilter
 public:
     virtual ~EventFilter() = default;
 
-    virtual void observe(const SDL_Event& event) = 0;
-    [[nodiscard]] virtual bool captures(const Event& event) const = 0;
+    virtual void observe(const SDL_Event& event) { (void)event; }
+    [[nodiscard]] virtual bool captures(const Event& event) = 0;
 };
 
 }

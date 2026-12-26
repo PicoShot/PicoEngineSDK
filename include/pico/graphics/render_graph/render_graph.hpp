@@ -54,6 +54,7 @@ public:
     void set_depth_target(RgTexture target, RgLoadOp load = RgLoadOp::LOAD, float clear_depth = 0.0f);
     void set_read_only_depth_target(RgTexture target);
     void set_side_effect() noexcept;
+    void set_draw_group(RgDrawGroup group) noexcept;
 
 private:
     friend class RenderGraph;
@@ -160,6 +161,7 @@ private:
         std::array<RgColorTarget, RG_MAX_COLOR_TARGETS> color_targets{};
         std::uint32_t color_target_count = 0;
         RgDepthTarget depth_target;
+        RgDrawGroup draw_group = RgDrawGroup::SCENE;
         bool side_effect = false;
         bool culled = false;
     };

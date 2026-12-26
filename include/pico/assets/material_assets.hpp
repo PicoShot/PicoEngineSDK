@@ -7,7 +7,10 @@
 #include <pico/graphics/material/material_document.hpp>
 #include <pico/graphics/material/material_reference_resolver.hpp>
 
+#include <cstddef>
 #include <map>
+#include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -35,24 +38,27 @@ public:
     [[nodiscard]] const MaterialDocument* find_document(const AssetReference& material) const;
     [[nodiscard]] Result<> update(const AssetReference& material, MaterialDocument document);
     [[nodiscard]] Result<> save(const AssetReference& material);
-    void clear() noexcept;
 
 private:
-    struct LoadedMaterial
+    struct UnsavedEdit
     {
-        MaterialDocument document;
+        MaterialDocument saved;
         MaterialRef material;
     };
 
-    struct MaterialLocation
+    struct LoadedMaterial
     {
-        AssetId id;
-        std::string path;
+        MaterialDocument document;
+        std::weak_ptr<Material> material;
+        std::optional<UnsavedEdit> unsaved;
     };
 
-    [[nodiscard]] Result<AssetEntry> find_entry(const AssetReference& reference, AssetKind kind) const;
-    [[nodiscard]] Result<MaterialLocation> locate_material(const AssetReference& reference) const;
-    [[nodiscard]] Result<LoadedMaterial> load_file(const std::string& virtual_path);
+    static constexpr std::size_t FIRST_SWEEP = 64;
+
+    [[nodiscard]] Result<MaterialRef> load_file(AssetId id, const std::string& virtual_path);
+    [[nodiscard]] LoadedMaterial* find_loaded(AssetId id);
+    [[nodiscard]] const LoadedMaterial* find_loaded(AssetId id) const;
+    void sweep_unused();
     [[nodiscard]] Result<> rebind_source(AssetId id, Material& material, const MaterialDocument& document);
 
     [[nodiscard]] Result<std::string> resolve_shader(const AssetReference& shader) override;
@@ -65,6 +71,7 @@ private:
     TextureLibrary& textures_;
     std::map<AssetId, LoadedMaterial> loaded_;
     std::vector<AssetId> loading_;
+    std::size_t next_sweep_ = FIRST_SWEEP;
 };
 
 }

@@ -8,17 +8,10 @@
 #include <pico/graphics/volumetric_fog.hpp>
 #include <pico/reflection/describe.hpp>
 #include <pico/world/components/component_categories.hpp>
-
-#include <cstdint>
+#include <pico/world/components/volume_mode.hpp>
 
 namespace pico
 {
-
-enum class VolumeMode : std::uint8_t
-{
-    GLOBAL = 0,
-    LOCAL_BOX = 1,
-};
 
 struct PostProcessVolume
 {
@@ -58,12 +51,6 @@ struct PostProcessVolume
 
     bool operator==(const PostProcessVolume&) const = default;
 };
-
-constexpr auto describe(reflect::TypeTag<VolumeMode>)
-{
-    return reflect::enumeration<VolumeMode>("VolumeMode",
-                                            {{VolumeMode::GLOBAL, "Global"}, {VolumeMode::LOCAL_BOX, "Local Box"}});
-}
 
 constexpr auto describe(reflect::TypeTag<PostProcessVolume>)
 {

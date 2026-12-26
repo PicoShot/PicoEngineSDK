@@ -13,6 +13,7 @@ namespace pico
 
 class Renderer;
 class TextureLibrary;
+struct ShaderAsset;
 
 inline constexpr std::string_view DEFAULT_MATERIAL_SHADER = "engine://shaders/materials/pbr.pshader";
 
@@ -28,6 +29,7 @@ class PICO_API MaterialLibrary
 public:
     [[nodiscard]] Result<MaterialRef> create(std::string_view shader);
     [[nodiscard]] Result<MaterialRef> create(StringId shader);
+    [[nodiscard]] Result<MaterialRef> create(std::string_view name, ShaderAsset shader);
     [[nodiscard]] Result<MaterialRef> create_child(const MaterialRef& parent);
     [[nodiscard]] Result<MaterialRef> create_default();
     [[nodiscard]] Result<MaterialRef> default_material();

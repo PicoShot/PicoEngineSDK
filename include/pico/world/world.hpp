@@ -6,6 +6,7 @@
 #include <pico/world/detail/fixed_step_interpolator.hpp>
 #include <pico/world/detail/world_components.hpp>
 #include <pico/world/entity.hpp>
+#include <pico/world/scene_id.hpp>
 #include <pico/world/system.hpp>
 #include <pico/profiling/zone_site_registry.hpp>
 
@@ -44,20 +45,37 @@ public:
     World& operator=(const World&) = delete;
 
     Entity create_entity(std::string_view name = {});
+    Entity create_entity(std::string_view name, SceneId scene);
     Entity restore_entity(entt::entity handle);
     void destroy(Entity entity);
     [[nodiscard]] Entity find(std::string_view name);
+    template <class... Components>
+        requires(sizeof...(Components) > 0)
+    [[nodiscard]] Entity find();
     [[nodiscard]] Entity from_handle(entt::entity handle) noexcept;
     [[nodiscard]] std::size_t entity_count() const noexcept;
     [[nodiscard]] std::uint64_t hierarchy_revision() const noexcept { return hierarchy_revision_; }
     void clear();
     void remove_scene_systems();
 
+    [[nodiscard]] SceneId add_scene();
+    [[nodiscard]] bool has_scene(SceneId scene) const noexcept;
+    [[nodiscard]] SceneId active_scene() const noexcept { return active_scene_; }
+    void set_active_scene(SceneId scene) noexcept;
+    [[nodiscard]] bool awake(SceneId scene) const noexcept { return scene == SceneId::GAME || scene == active_scene_; }
+    void move_entities(SceneId from, SceneId to);
+    void destroy_scene(SceneId scene);
+    void announce_scene_entered(SceneId scene, SceneVisit visit = SceneVisit::FIRST);
+    void announce_scene_left(SceneId scene);
+
     template <class... Components, class Visit> void each(Visit&& visit);
+    template <class... Components, class Visit> void each_including_asleep(Visit&& visit);
 
     template <class T, class... Args> T& add_system(SystemPhase phase, Args&&... args);
     template <class T, class... Args> T& add_persistent_system(SystemPhase phase, Args&&... args);
 
+    [[nodiscard]] double elapsed_seconds() const noexcept;
+    void reset_elapsed_time() noexcept { elapsed_seconds_ = 0.0; }
     [[nodiscard]] float fixed_delta_seconds() const noexcept { return desc_.fixed_delta_seconds; }
     void update(float delta_seconds);
     void step_once();
@@ -85,7 +103,12 @@ private:
 
     template <class T, class... Args> static T& schedule_system(std::vector<ScheduledSystem>& systems, Args&&... args);
 
-    Entity initialize_entity(entt::entity handle, std::string_view name);
+    Entity initialize_entity(entt::entity handle, std::string_view name, SceneId scene);
+    [[nodiscard]] bool is_awake(entt::entity entity) const
+    {
+        return !any_scene_asleep_ || awake(registry_.get<detail::SceneMember>(entity).scene);
+    }
+    void find_sleeping_scenes() noexcept;
     void run_fixed_step();
     void run_frame_phases(float delta_seconds);
     void run_phase(SystemPhase phase, float delta_seconds);
@@ -93,16 +116,24 @@ private:
     void apply_pending_changes();
     void write_transform(entt::entity entity, const Transform& transform);
     void flush_destroyed();
+    void destroy_expired(float delta_seconds);
     void detach(entt::entity entity);
     void attach(entt::entity entity, entt::entity parent);
     void mark_dirty(entt::entity entity);
     void propagate_enabled(entt::entity root);
+    void assign_scene(entt::entity root, SceneId scene);
+    template <class Visit> void for_each_system(Visit&& visit);
 
     entt::registry registry_;
     WorldDesc desc_;
     float accumulator_ = 0.0f;
     float last_delta_ = 0.0f;
+    double elapsed_seconds_ = 0.0;
     std::uint64_t hierarchy_revision_ = 0;
+    SceneId active_scene_ = SceneId::GAME;
+    std::uint32_t scenes_added_ = 0;
+    std::vector<SceneId> loaded_scenes_;
+    bool any_scene_asleep_ = false;
     detail::FixedStepInterpolator interpolator_;
     std::array<PhaseSystems, SYSTEM_PHASE_COUNT> systems_;
     std::vector<entt::entity> scratch_;
@@ -111,8 +142,39 @@ private:
 
 template <class... Components, class Visit> void World::each(Visit&& visit)
 {
+    if (!any_scene_asleep_)
+    {
+        each_including_asleep<Components...>(visit);
+        return;
+    }
+    each_including_asleep<Components...>(
+        [&](Entity entity, auto&... components)
+        {
+            if (is_awake(entity.handle()))
+            {
+                visit(entity, components...);
+            }
+        });
+}
+
+template <class... Components, class Visit> void World::each_including_asleep(Visit&& visit)
+{
     registry_.view<view_type<Components>...>().each([&](entt::entity entity, auto&... components)
                                                     { visit(Entity(this, entity), components...); });
+}
+
+template <class... Components>
+    requires(sizeof...(Components) > 0)
+Entity World::find()
+{
+    for (const auto entity : registry_.view<const Components...>())
+    {
+        if (is_awake(entity))
+        {
+            return {this, entity};
+        }
+    }
+    return {};
 }
 
 template <class T, class... Args> T& World::add_system(SystemPhase phase, Args&&... args)
@@ -142,10 +204,8 @@ template <class T, class... Args> detail::access<T>& Entity::add(Args&&... args)
     return world_->registry_.emplace<T>(handle_, std::forward<Args>(args)...);
 }
 
-template <class T> T& Entity::get()
+template <class T> detail::access<T>& Entity::get()
 {
-    static_assert(!detail::engine_managed<T>, "Use the const overload or the Entity setters");
-    static_assert(!detail::change_tracked<T>, "Use the const overload, or patch() to change it");
     PICO_ASSERT(has<T>(), "Entity does not have this component");
     return world_->registry_.get<T>(handle_);
 }
@@ -156,10 +216,14 @@ template <class T> const T& Entity::get() const
     return std::as_const(world_->registry_).get<T>(handle_);
 }
 
-template <class T> T* Entity::try_get()
+template <class T> detail::access<T>* Entity::try_get()
 {
-    static_assert(!detail::read_only<T>, "Use the const get(), or the Entity setters or patch() to change it");
     return valid() ? world_->registry_.try_get<T>(handle_) : nullptr;
+}
+
+template <class T> const T* Entity::try_get() const
+{
+    return valid() ? std::as_const(world_->registry_).try_get<T>(handle_) : nullptr;
 }
 
 template <class T> bool Entity::has() const
@@ -188,6 +252,43 @@ template <class T> void Entity::replace(T value)
     static_assert(!detail::engine_managed<T>, "Use the Entity setters to change engine-managed components");
     PICO_ASSERT(has<T>(), "Entity does not have this component");
     world_->registry_.replace<T>(handle_, std::move(value));
+}
+
+template <class T> Entity Entity::find_in_parents() const
+{
+    auto entity = *this;
+    while (entity.valid() && !entity.has<T>())
+    {
+        entity = entity.parent();
+    }
+    return entity;
+}
+
+template <class T> Entity Entity::find_in_children() const
+{
+    return find_below([](const Entity& entity) { return entity.has<T>(); });
+}
+
+template <class Match> Entity Entity::find_below(Match&& matches) const
+{
+    const auto& hierarchies = std::as_const(world_->registry_).storage<detail::Hierarchy>();
+    auto entity = hierarchies->get(handle_).first_child;
+    while (entity != entt::null)
+    {
+        const Entity candidate(world_, entity);
+        if (matches(candidate))
+        {
+            return candidate;
+        }
+        auto next = hierarchies->get(entity).first_child;
+        while (next == entt::null && entity != handle_)
+        {
+            next = hierarchies->get(entity).next_sibling;
+            entity = next == entt::null ? hierarchies->get(entity).parent : entity;
+        }
+        entity = next;
+    }
+    return {};
 }
 
 template <class Visit> void Entity::for_each_child(Visit&& visit) const

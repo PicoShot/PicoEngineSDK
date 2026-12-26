@@ -24,6 +24,8 @@
 namespace pico
 {
 
+struct InputActionsDocument;
+
 namespace detail
 {
 struct InputSystemAccess;
@@ -41,11 +43,15 @@ public:
 
     InputActionMap& create_map(std::string name);
     [[nodiscard]] InputActionMap* find_map(std::string_view name) const noexcept;
-    [[nodiscard]] InputActionMap& map(std::string_view name) const;
+    [[nodiscard]] InputActionMap& map(std::string_view name);
     [[nodiscard]] std::size_t map_count() const noexcept { return maps_.size(); }
     [[nodiscard]] InputActionMap& map_at(std::size_t index) const;
     void remove_map(std::string_view name);
     [[nodiscard]] InputAction* find_action(std::string_view path) const noexcept;
+    [[nodiscard]] InputAction& action(std::string_view path);
+
+    void load_actions(const InputActionsDocument& document);
+    void unload_actions();
 
     [[nodiscard]] Keyboard& keyboard() noexcept { return keyboard_; }
     [[nodiscard]] const Keyboard& keyboard() const noexcept { return keyboard_; }
@@ -62,6 +68,11 @@ public:
 
     void set_cursor_mode(CursorMode mode);
     [[nodiscard]] CursorMode cursor_mode() const noexcept { return cursor_mode_; }
+    void set_cursor_released(bool released);
+    [[nodiscard]] CursorMode applied_cursor_mode() const noexcept
+    {
+        return cursor_released_ ? CursorMode::NORMAL : cursor_mode_;
+    }
 
     RebindOperation& start_rebinding(InputAction& action, std::size_t binding, std::size_t part);
     void cancel_rebinding();
@@ -104,6 +115,7 @@ private:
     void begin_frame(double seconds) noexcept;
     void handle_event(const Event& event);
     void update();
+    void release_controls();
 
     void on_key(Key key, bool down);
     void on_mouse_button(MouseButton button, bool down);
@@ -114,6 +126,8 @@ private:
     void remove_gamepad(GamepadId id);
     [[nodiscard]] Gamepad* find_gamepad(GamepadId id) const noexcept;
 
+    [[nodiscard]] std::unique_ptr<InputActionMap> take_map(const InputMapDocument& document);
+    [[nodiscard]] InputActionMap& missing_map(std::string_view name);
     void evaluate_actions_using(InputControl control);
     void evaluate_all_actions();
     void note_scheme(InputScheme scheme);
@@ -134,8 +148,11 @@ private:
     std::vector<std::unique_ptr<Gamepad>> gamepads_;
     Gamepad* current_gamepad_ = nullptr;
     std::vector<std::unique_ptr<InputActionMap>> maps_;
+    std::vector<std::unique_ptr<InputActionMap>> retired_maps_;
+    std::vector<std::unique_ptr<InputActionMap>> missing_maps_;
     InputScheme scheme_ = InputScheme::KEYBOARD_MOUSE;
     CursorMode cursor_mode_ = CursorMode::NORMAL;
+    bool cursor_released_ = false;
     std::unique_ptr<RebindOperation> rebind_;
     ControlListener listener_;
     std::vector<InputControl> masked_;

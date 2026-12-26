@@ -18,8 +18,10 @@ public:
     [[nodiscard]] bool can_allocate(std::uint64_t size) const noexcept;
     void free(std::uint64_t offset, std::uint64_t size);
     void grow(std::uint64_t capacity);
+    void shrink(std::uint64_t capacity);
 
     [[nodiscard]] std::uint64_t capacity() const noexcept { return capacity_; }
+    [[nodiscard]] std::uint64_t used_end() const noexcept;
 
 private:
     struct Range

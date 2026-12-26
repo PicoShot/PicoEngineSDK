@@ -73,6 +73,7 @@ struct Canvas
     PICO_API void rect(glm::vec2 a, glm::vec2 b, std::uint32_t color, float rounding = 0) const;
     PICO_API void fill_rect(glm::vec2 a, glm::vec2 b, std::uint32_t color, float rounding = 0) const;
     PICO_API void label(glm::vec2 position, std::uint32_t color, const char* text) const;
+    PICO_API void glyph(glm::vec2 center, float size, std::uint32_t color, const char* icon) const;
     PICO_API void image(ImageRef image, glm::vec2 a, glm::vec2 b) const;
     PICO_API void line(glm::vec2 a, glm::vec2 b, std::uint32_t color, float thickness = 1) const;
 };

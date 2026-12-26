@@ -13,6 +13,8 @@ class FileSystem;
 
 namespace gui
 {
+using OpenPanels = std::vector<std::string>;
+
 class PICO_API WorkspaceLayouts
 {
 public:
@@ -23,10 +25,10 @@ public:
     WorkspaceLayouts& operator=(const WorkspaceLayouts&) = delete;
 
     void draw_menu();
-    bool update(bool reset = false, unsigned* panel_flags = nullptr);
+    bool update(bool reset = false, OpenPanels* open_panels = nullptr);
 
-    Result<> save(std::string_view name, unsigned panel_flags = 0, bool replace = false);
-    Result<unsigned> load(std::string_view name);
+    Result<> save(std::string_view name, const OpenPanels* open_panels = nullptr, bool replace = false);
+    Result<std::optional<OpenPanels>> load(std::string_view name);
     Result<> remove(std::string_view name);
     [[nodiscard]] std::string_view active() const { return active_; }
     [[nodiscard]] size_t count() const { return layouts_.size(); }
@@ -42,7 +44,7 @@ private:
     {
         std::string name;
         std::string settings;
-        unsigned panels;
+        std::optional<OpenPanels> open_panels;
     };
 
     struct MaximizedWindow
@@ -72,7 +74,7 @@ private:
     Result<> store(std::vector<Layout> layouts);
     const Layout* find(std::string_view name) const;
     std::string_view validation_error(std::string_view name) const;
-    void save_dialog(unsigned panels);
+    void save_dialog(const OpenPanels* open_panels);
     [[nodiscard]] std::string arrangement_settings() const;
     void apply_maximize_request();
     void maximize(const MaximizeRequest& request);

@@ -2,6 +2,7 @@
 
 #include <pico/core/api.hpp>
 #include <pico/core/signal.hpp>
+#include <pico/input/action_type.hpp>
 #include <pico/input/input_binding.hpp>
 #include <pico/input/input_interaction.hpp>
 #include <pico/input/input_processor.hpp>
@@ -22,13 +23,7 @@ class InputAction;
 class InputActionMap;
 class InputSystem;
 class RebindOperation;
-
-enum class ActionType : std::uint8_t
-{
-    BUTTON,
-    AXIS,
-    VECTOR2,
-};
+struct InputActionDocument;
 
 enum class ActionPhase : std::uint8_t
 {
@@ -155,6 +150,9 @@ private:
     [[nodiscard]] InputSystem& system() const noexcept;
     [[nodiscard]] bool uses_control(InputControl source) const noexcept;
 
+    void load(const InputActionDocument& document);
+    void keep_overrides_of(const std::vector<InputBinding>& previous, std::vector<InputBinding>& bindings) const;
+
     void evaluate();
     [[nodiscard]] Vec2 evaluate_binding(std::size_t index, InputControl& control);
     void run_interaction(bool press_edge, bool release_edge, bool value_changed);
@@ -165,6 +163,7 @@ private:
     bool notify(Signal<const ActionContext&>& signal, ActionPhase phase);
 
     InputActionMap& map_;
+    AssetId id_;
     std::string name_;
     ActionType type_;
     std::vector<InputBinding> bindings_;

@@ -2,12 +2,14 @@
 
 #include <pico/graphics/detail/gpu_scene_data.hpp>
 #include <pico/graphics/scene/detail/draw_batches.hpp>
+#include <pico/graphics/scene/detail/surface_bounds.hpp>
 #include <pico/graphics/scene/render_scene.hpp>
 
 #include <glm/geometric.hpp>
 
 #include <algorithm>
 #include <cmath>
+#include <optional>
 #include <span>
 
 namespace pico::detail
@@ -42,7 +44,7 @@ struct RenderSceneAccess
 
     [[nodiscard]] static RenderLayerMask object_layers(const RenderScene& scene, std::uint32_t slot) noexcept
     {
-        return scene.objects_[slot].layers;
+        return scene.objects_[slot].layer.mask();
     }
 
     [[nodiscard]] static bool is_pickable(const RenderScene& scene, std::uint32_t slot) noexcept
@@ -50,9 +52,14 @@ struct RenderSceneAccess
         return scene.objects_[slot].pickable;
     }
 
+    [[nodiscard]] static bool is_movable(const RenderScene& scene, std::uint32_t slot) noexcept
+    {
+        return scene.objects_[slot].is_movable;
+    }
+
     [[nodiscard]] static bool is_outlined(const RenderScene& scene, std::uint32_t slot) noexcept
     {
-        return scene.objects_[slot].outlined;
+        return scene.objects_[slot].outline != OutlineStyle::NONE;
     }
 
     [[nodiscard]] static std::span<const std::uint32_t> pending_dirty(const RenderScene& scene) noexcept
@@ -60,27 +67,32 @@ struct RenderSceneAccess
         return scene.dirty_;
     }
 
-    [[nodiscard]] static bool world_spheres(const RenderScene& scene, std::uint32_t slot, Vec4& current,
-                                            Vec4& previous) noexcept
+    [[nodiscard]] static std::optional<Vec4> world_sphere(const RenderScene& scene, std::uint32_t slot) noexcept
     {
         const auto& object = scene.objects_[slot];
         if (!object.alive || !object.mesh)
         {
-            return false;
+            return std::nullopt;
         }
         const auto& bounds = object.mesh->bounds();
+        const auto& world = scene.gpu_data_[slot].world;
         const Vec3 center = (bounds.min + bounds.max) * 0.5f;
         const float radius = glm::length(bounds.max - bounds.min) * 0.5f;
-        const auto sphere = [&](const Mat4& world)
+        const float scale =
+            std::sqrt(std::max({glm::dot(Vec3(world[0]), Vec3(world[0])), glm::dot(Vec3(world[1]), Vec3(world[1])),
+                                glm::dot(Vec3(world[2]), Vec3(world[2]))}));
+        return Vec4(Vec3(world * Vec4(center, 1.0f)), radius * scale + surface_bounds_padding(*object.material));
+    }
+
+    static void set_moving(RenderScene& scene, std::uint32_t slot, bool is_moving)
+    {
+        auto& object = scene.objects_[slot];
+        if (object.is_moving != is_moving)
         {
-            const float scale =
-                std::sqrt(std::max({glm::dot(Vec3(world[0]), Vec3(world[0])), glm::dot(Vec3(world[1]), Vec3(world[1])),
-                                    glm::dot(Vec3(world[2]), Vec3(world[2]))}));
-            return Vec4(Vec3(world * Vec4(center, 1.0f)), radius * scale);
-        };
-        current = sphere(scene.gpu_data_[slot].world);
-        previous = sphere(scene.gpu_data_[slot].prev_world);
-        return true;
+            object.is_moving = is_moving;
+            scene.gpu_data_[slot].flags ^= OBJECT_FLAG_MOVING;
+            scene.mark_dirty(slot);
+        }
     }
 
     [[nodiscard]] static std::span<const std::uint32_t> take_dirty(RenderScene& scene) noexcept

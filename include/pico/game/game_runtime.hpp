@@ -26,19 +26,31 @@ public:
     GameRuntime(const GameRuntime&) = delete;
     GameRuntime& operator=(const GameRuntime&) = delete;
 
-    void start_systems() { module_.start_systems(context_); }
+    void start_systems();
+    void stop_systems();
+
+    [[nodiscard]] bool has_gui() const noexcept { return running_ && module_.gui_count() > 0; }
+    void draw_gui();
 
     [[nodiscard]] std::vector<const ComponentInfo*> components() const;
+    [[nodiscard]] GameData& data() noexcept { return data_; }
     [[nodiscard]] const GameModule& module() const noexcept { return module_; }
 
 private:
     GameRuntime(ComponentRegistry& components, const GameContext& context);
 
+    void reset_time() const noexcept;
+    void forget_prefabs() const;
+
     ComponentRegistry& components_;
     ComponentRegistry::Checkpoint engine_components_;
+    GameData data_;
     GameContext context_;
+    Spawner spawner_;
     detail::GameStorageScope storage_;
     GameModule module_;
+    std::vector<std::unique_ptr<GameGui>> guis_;
+    bool running_ = false;
 };
 
 }

@@ -1,12 +1,24 @@
 #pragma once
 
+#include <pico/world/components/audio/audio_listener.hpp>
+#include <pico/world/components/audio/audio_source.hpp>
+#include <pico/world/components/audio/reverb_zone.hpp>
 #include <pico/world/components/core/missing_components.hpp>
 #include <pico/world/components/core/name.hpp>
+#include <pico/world/components/core/remembered.hpp>
 #include <pico/world/components/core/transform.hpp>
+#include <pico/world/components/physics/ball_joint.hpp>
 #include <pico/world/components/physics/box_collider.hpp>
 #include <pico/world/components/physics/capsule_collider.hpp>
+#include <pico/world/components/physics/character_controller.hpp>
+#include <pico/world/components/physics/distance_joint.hpp>
+#include <pico/world/components/physics/fixed_joint.hpp>
+#include <pico/world/components/physics/hinge_joint.hpp>
+#include <pico/world/components/physics/mesh_collider.hpp>
 #include <pico/world/components/physics/rigid_body.hpp>
+#include <pico/world/components/physics/slider_joint.hpp>
 #include <pico/world/components/physics/sphere_collider.hpp>
+#include <pico/world/components/physics/wheel.hpp>
 #include <pico/world/components/rendering/camera_component.hpp>
 #include <pico/world/components/rendering/directional_light.hpp>
 #include <pico/world/components/rendering/environment.hpp>
@@ -14,4 +26,5 @@
 #include <pico/world/components/rendering/mesh_renderer.hpp>
 #include <pico/world/components/rendering/point_light.hpp>
 #include <pico/world/components/rendering/post_process_volume.hpp>
+#include <pico/world/components/rendering/reflection_probe.hpp>
 #include <pico/world/components/rendering/spot_light.hpp>

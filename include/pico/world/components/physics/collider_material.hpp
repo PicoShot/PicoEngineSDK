@@ -1,5 +1,7 @@
 #pragma once
 
+#include <pico/assets/asset_ref.hpp>
+#include <pico/physics/physics_material.hpp>
 #include <pico/reflection/describe.hpp>
 
 namespace pico
@@ -7,6 +9,7 @@ namespace pico
 
 struct ColliderMaterial
 {
+    AssetRef<PhysicsMaterial> preset;
     float friction = 0.6f;
     float bounciness = 0.0f;
     float density = 1000.0f;
@@ -16,13 +19,17 @@ struct ColliderMaterial
 
 constexpr auto describe(reflect::TypeTag<ColliderMaterial>)
 {
+    constexpr auto own_value = [](reflect::FieldHints hints)
+    {
+        hints.shown_when = reflect::when_not("preset");
+        return hints;
+    };
     return reflect::type<ColliderMaterial>(
         "ColliderMaterial", {.display_name = "Material"},
-        reflect::field<&ColliderMaterial::friction>("friction", {.display_range = {0.0f, 2.0f}, .display_step = 0.01f}),
-        reflect::field<&ColliderMaterial::bounciness>("bounciness",
-                                                      {.display_range = {0.0f, 1.0f}, .display_step = 0.01f}),
-        reflect::field<&ColliderMaterial::density>("density",
-                                                   {.display_step = 10.0f, .display_format = "%.0f kg/m\xC2\xB3"}));
+        reflect::field<&ColliderMaterial::preset>("preset", {.display_name = "Physics Material"}),
+        reflect::field<&ColliderMaterial::friction>("friction", own_value(physics_material_hints::FRICTION)),
+        reflect::field<&ColliderMaterial::bounciness>("bounciness", own_value(physics_material_hints::BOUNCINESS)),
+        reflect::field<&ColliderMaterial::density>("density", own_value(physics_material_hints::DENSITY)));
 }
 
 }

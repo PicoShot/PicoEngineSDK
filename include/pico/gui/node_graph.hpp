@@ -36,6 +36,12 @@ struct PinOptions
     std::uint32_t type_tag = 0;
 };
 
+struct NodeBodyOptions
+{
+    float min_zoom = 0.45f;
+    bool takes_mouse = true;
+};
+
 struct NodeOptions
 {
     glm::vec4 accent{0.26f, 0.52f, 0.88f, 1.f};
@@ -76,12 +82,14 @@ struct LinkRequest
 struct NodeGraphEvents
 {
     std::optional<LinkRequest> created_link{};
+    std::optional<PinId> link_dropped_on_canvas{};
     std::vector<LinkId> deleted_links{};
     std::vector<NodeId> deleted_nodes{};
     std::optional<glm::vec2> context_menu_pos{};
     std::optional<NodeId> hovered_node{};
     bool selection_changed = false;
     bool nodes_moved = false;
+    bool moving_nodes = false;
     bool hovered = false;
     glm::vec2 mouse_graph_pos{};
 };
@@ -166,7 +174,7 @@ PICO_API bool begin_graph_node(NodeGraphContext* context, NodeId id, std::string
 PICO_API void end_graph_node(NodeGraphContext* context);
 PICO_API void add_graph_pin(NodeGraphContext* context, PinId id, std::string_view label, PinDirection direction,
                             PinOptions options);
-PICO_API bool begin_graph_node_body(NodeGraphContext* context);
+PICO_API bool begin_graph_node_body(NodeGraphContext* context, NodeBodyOptions options);
 PICO_API void end_graph_node_body(NodeGraphContext* context);
 PICO_API void add_graph_link(NodeGraphContext* context, LinkId id, PinId output_pin, PinId input_pin,
                              LinkOptions options);
@@ -187,14 +195,16 @@ public:
         detail::add_graph_pin(context_, id, label, PinDirection::Output, options);
     }
 
-    void body(auto&& draw_body) const
+    void body(NodeBodyOptions options, auto&& draw_body) const
     {
-        if (detail::begin_graph_node_body(context_))
+        if (detail::begin_graph_node_body(context_, options))
         {
             draw_body();
             detail::end_graph_node_body(context_);
         }
     }
+
+    void body(auto&& draw_body) const { body({}, draw_body); }
 
 private:
     detail::NodeGraphContext* context_;

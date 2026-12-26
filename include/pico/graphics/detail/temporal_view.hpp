@@ -22,14 +22,15 @@ private:
 struct ViewContinuity
 {
     bool view = false;
-    bool taa = false;
+    bool resolve = false;
 };
 
 class PICO_API ViewHistory
 {
 public:
     [[nodiscard]] ViewContinuity advance(const Camera& camera, Size render_size, std::uint64_t frame,
-                                         std::uint32_t taa_samples = 0) noexcept;
+                                         std::uint32_t resolve_key = 0) noexcept;
+    void forget() noexcept { *this = {}; }
 
 private:
     Size render_size_{};
@@ -39,7 +40,7 @@ private:
     float extent_ = 0.0f;
     float near_plane_ = 0.0f;
     float far_plane_ = 0.0f;
-    std::uint32_t taa_samples_ = 0;
+    std::uint32_t resolve_key_ = 0;
     const RenderTexture* target_ = nullptr;
     std::uint64_t frame_ = 0;
 };

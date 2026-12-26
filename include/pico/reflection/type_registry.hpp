@@ -87,6 +87,9 @@ template <ReflectedStruct T> const TypeInfo& TypeRegistry::register_type()
                                                                 : std::string(description.hints.display_name);
     type->category = description.hints.category;
     type->former_name = description.hints.former_name;
+    type->removed_fields = description.hints.removed_fields;
+    type->remembered = description.hints.remembered;
+    type->remembered_with_transform = description.hints.remembered_with_transform;
     type->size = sizeof(T);
     type->alignment = alignof(T);
     type->construct_default = [](void* destination) { std::construct_at(static_cast<T*>(destination)); };
@@ -117,7 +120,8 @@ template <ReflectedEnum Enum> const EnumInfo& TypeRegistry::register_enum()
     enumeration->name = description.name;
     for (const auto& enumerator : description.enumerators)
     {
-        enumeration->enumerators.push_back({static_cast<std::int64_t>(enumerator.value), enumerator.name});
+        enumeration->enumerators.push_back(
+            {static_cast<std::int64_t>(enumerator.value), enumerator.name, enumerator.former_name});
     }
     enumeration->read = [](const void* value) { return static_cast<std::int64_t>(*static_cast<const Enum*>(value)); };
     enumeration->write = [](void* value, std::int64_t enumerator_value)
@@ -137,7 +141,13 @@ template <class Field> FieldInfo TypeRegistry::make_field_info(const Field& fiel
     info.kind = detail::field_kind_of<Value>();
     info.hints = field.hints;
     info.address = [](void* object) -> void* { return std::addressof(static_cast<Owner*>(object)->*Field::member); };
-    if constexpr (ReflectedEnum<Value>)
+    if constexpr (IS_ASSET_REF<Value>)
+    {
+        info.asset_type = Value::TYPE;
+        info.address = [](void* object) -> void*
+        { return std::addressof((static_cast<Owner*>(object)->*Field::member).id); };
+    }
+    else if constexpr (ReflectedEnum<Value>)
     {
         info.enum_info = &register_enum<Value>();
     }

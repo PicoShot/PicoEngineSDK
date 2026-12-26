@@ -2,6 +2,7 @@
 
 #include <pico/core/api.hpp>
 #include <pico/reflection/type_registry.hpp>
+#include <pico/world/detail/world_access.hpp>
 #include <pico/world/world.hpp>
 
 #include <cstdint>
@@ -38,6 +39,7 @@ public:
     struct Checkpoint
     {
         std::size_t components = 0;
+        std::size_t hidden_states = 0;
         reflect::TypeRegistry::Checkpoint types;
     };
 
@@ -49,17 +51,30 @@ public:
     template <reflect::ReflectedStruct T>
     const ComponentInfo& register_component(UnknownFields unknown_fields = UnknownFields::REJECT);
 
-    [[nodiscard]] Checkpoint checkpoint() const noexcept { return {components_.size(), types_.checkpoint()}; }
+    template <reflect::ReflectedStruct T> void register_hidden_state();
+
+    template <reflect::ReflectedStruct T> const reflect::TypeInfo& register_data_type()
+    {
+        return types_.register_type<T>();
+    }
+
+    [[nodiscard]] Checkpoint checkpoint() const noexcept
+    {
+        return {components_.size(), hidden_states_.size(), types_.checkpoint()};
+    }
     void roll_back(const Checkpoint& checkpoint);
 
     [[nodiscard]] const ComponentInfo* find(reflect::TypeId id) const noexcept;
     [[nodiscard]] const ComponentInfo* find_saved(std::string_view saved_name) const noexcept;
     [[nodiscard]] const std::deque<ComponentInfo>& components() const noexcept { return components_; }
+    [[nodiscard]] const ComponentInfo* find_hidden_state(std::string_view saved_name) const noexcept;
+    [[nodiscard]] const std::deque<ComponentInfo>& hidden_states() const noexcept { return hidden_states_; }
     [[nodiscard]] const reflect::TypeRegistry& types() const noexcept { return types_; }
 
 private:
     reflect::TypeRegistry& types_;
     std::deque<ComponentInfo> components_;
+    std::deque<ComponentInfo> hidden_states_;
 };
 
 template <reflect::ReflectedStruct T>
@@ -93,6 +108,26 @@ const ComponentInfo& ComponentRegistry::register_component(UnknownFields unknown
         info.remove = [](Entity& entity) { entity.remove<T>(); };
     }
     return components_.emplace_back(info);
+}
+
+template <reflect::ReflectedStruct T> void ComponentRegistry::register_hidden_state()
+{
+    static_assert(detail::engine_managed<T>, "Only the engine may keep state that is not a visible component");
+
+    ComponentInfo info;
+    info.type = &types_.register_type<T>();
+    if (find_hidden_state(info.type->name))
+    {
+        return;
+    }
+    info.has = [](const Entity& entity) { return entity.has<T>(); };
+    info.read = [](const Entity& entity, void* destination) { *static_cast<T*>(destination) = entity.get<T>(); };
+    info.write = [](Entity& entity, const void* source)
+    {
+        detail::WorldAccess::registry(entity.world())
+            .template emplace_or_replace<T>(entity.handle(), *static_cast<const T*>(source));
+    };
+    hidden_states_.push_back(info);
 }
 
 }

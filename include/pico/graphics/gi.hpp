@@ -3,6 +3,7 @@
 #include <pico/graphics/settings/render_settings_categories.hpp>
 #include <pico/reflection/describe.hpp>
 
+#include <array>
 #include <cstdint>
 #include <string_view>
 
@@ -11,19 +12,13 @@ namespace pico
 
 struct SsilvbSettings
 {
+    static constexpr std::array<std::string_view, 10> REMOVED_FIELDS = {
+        "thickness",       "falloff_start",   "backface_lighting", "max_radiance",     "slice_count",
+        "steps_per_slice", "half_resolution", "spatial_blur",      "temporal_enabled", "temporal_weight"};
+
     bool enabled = false;
     float intensity = 1.0f;
     float radius = 6.0f;
-    float thickness = 0.50f;
-    float falloff_start = 0.25f;
-    float backface_lighting = 0.05f;
-    float max_radiance = 24.0f;
-    std::uint32_t slice_count = 3;
-    std::uint32_t steps_per_slice = 8;
-    bool half_resolution = true;
-    bool spatial_blur = true;
-    bool temporal_enabled = true;
-    float temporal_weight = 0.90f;
 
     bool operator==(const SsilvbSettings&) const = default;
 };
@@ -95,29 +90,15 @@ constexpr auto describe(reflect::TypeTag<SsilvbSettings>)
     using Settings = SsilvbSettings;
     return reflect::type<Settings>(
         "SsilvbSettings",
-        {.display_name = "Screen-Space GI (SSILVB)", .category = render_settings_categories::LIGHTING},
+        {.display_name = "Screen-Space GI (SSILVB)",
+         .category = render_settings_categories::LIGHTING,
+         .removed_fields = Settings::REMOVED_FIELDS},
         reflect::field<&Settings::enabled>("enabled"),
         reflect::field<&Settings::intensity>(
             "intensity",
             {.display_name = "Bounce Intensity", .display_range = {0.0f, 2.5f}, .display_format = "%.2fx"}),
         reflect::field<&Settings::radius>(
-            "radius", {.display_name = "Search Radius", .display_range = {1.0f, 20.0f}, .display_format = "%.1f m"}),
-        reflect::field<&Settings::thickness>(
-            "thickness",
-            {.display_name = "Occluder Thickness", .display_range = {0.05f, 2.5f}, .display_format = "%.2f m"}),
-        reflect::field<&Settings::falloff_start>("falloff_start", {.display_range = {0.0f, 0.9f}}),
-        reflect::field<&Settings::backface_lighting>(
-            "backface_lighting", {.display_name = "Backface Bounce", .display_range = {0.0f, 0.5f}}),
-        reflect::field<&Settings::max_radiance>("max_radiance", {.display_range = {1.0f, 64.0f}}),
-        reflect::field<&Settings::slice_count>("slice_count",
-                                               {.display_name = "Slices", .display_range = {1.0f, 6.0f}}),
-        reflect::field<&Settings::steps_per_slice>("steps_per_slice",
-                                                   {.display_name = "Steps / Slice", .display_range = {2.0f, 16.0f}}),
-        reflect::field<&Settings::half_resolution>("half_resolution"),
-        reflect::field<&Settings::spatial_blur>("spatial_blur", {.display_name = "Spatial Denoise (A-Trous)"}),
-        reflect::field<&Settings::temporal_enabled>("temporal_enabled", {.display_name = "Temporal Denoise"}),
-        reflect::field<&Settings::temporal_weight>(
-            "temporal_weight", {.display_range = {0.5f, 0.96f}, .shown_when = reflect::when("temporal_enabled")}));
+            "radius", {.display_name = "Search Radius", .display_range = {1.0f, 20.0f}, .display_format = "%.1f m"}));
 }
 
 constexpr auto describe(reflect::TypeTag<VctResolution>)

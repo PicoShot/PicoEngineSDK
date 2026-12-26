@@ -7,6 +7,7 @@
 #include <pico/graphics/model/model_upload.hpp>
 
 #include <memory>
+#include <optional>
 #include <string_view>
 
 namespace pico
@@ -27,9 +28,12 @@ public:
     ModelLibrary& operator=(const ModelLibrary&) = delete;
 
     [[nodiscard]] Result<ModelRef> load(std::string_view path);
-    [[nodiscard]] Result<ModelRef> create(std::string_view name, const ModelAsset& asset);
+    [[nodiscard]] Result<ModelRef> create(std::string_view name, const ModelAsset& asset,
+                                          std::optional<AssetKey> file = {});
     [[nodiscard]] ModelUpload begin_upload(std::string_view name, std::shared_ptr<const ModelAsset> asset,
-                                           ModelMaterialResolver resolve_replacement = {});
+                                           ModelMaterialResolver resolve_replacement = {},
+                                           std::optional<AssetKey> file = {});
+    [[nodiscard]] TextureLibrary& textures() noexcept;
 
 private:
     friend class Renderer;

@@ -15,6 +15,8 @@
 namespace pico
 {
 
+class CollisionMesh;
+
 namespace detail
 {
 class GeometryBuffer;
@@ -48,6 +50,7 @@ public:
     }
     [[nodiscard]] std::span<const MeshLod> lods() const noexcept { return std::span(lods_).first(lod_count_); }
     [[nodiscard]] const Aabb& bounds() const noexcept { return bounds_; }
+    [[nodiscard]] const std::shared_ptr<const CollisionMesh>& collision() const noexcept { return collision_; }
 
 private:
     friend struct detail::MeshAccess;
@@ -55,6 +58,7 @@ private:
 
     std::string name_;
     Aabb bounds_;
+    std::shared_ptr<const CollisionMesh> collision_;
     detail::GeometryBuffer& geometry_;
     detail::MeshTable& table_;
     std::uint32_t first_vertex_;

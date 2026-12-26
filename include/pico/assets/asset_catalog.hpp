@@ -5,6 +5,7 @@
 #include <pico/core/hash.hpp>
 
 #include <span>
+#include <string_view>
 #include <vector>
 
 namespace pico
@@ -16,8 +17,11 @@ enum class AssetKind : std::uint8_t
     TEXTURE,
     SHADER,
     SCENE,
-    PREFAB
+    PREFAB,
+    AUDIO
 };
+
+[[nodiscard]] PICO_API std::string_view asset_kind_name(AssetKind kind) noexcept;
 
 struct AssetEntry
 {

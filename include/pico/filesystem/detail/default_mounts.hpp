@@ -3,6 +3,7 @@
 #include <pico/core/api.hpp>
 #include <pico/core/result.hpp>
 #include <pico/filesystem/file_system.hpp>
+#include <pico/filesystem/organization.hpp>
 
 #include <string_view>
 
@@ -11,6 +12,7 @@ namespace pico::detail
 
 struct DefaultMountDesc
 {
+    std::string_view organization = DEFAULT_ORGANIZATION;
     std::string_view application_name;
     std::string_view engine_assets = "engine";
     std::string_view project_assets;

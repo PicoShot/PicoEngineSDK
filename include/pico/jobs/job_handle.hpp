@@ -30,8 +30,17 @@ template <class Value> class JobFuture
 {
 public:
     JobFuture() = default;
+    ~JobFuture() { abandon(); }
     JobFuture(JobFuture&&) noexcept = default;
-    JobFuture& operator=(JobFuture&&) noexcept = default;
+    JobFuture& operator=(JobFuture&& other) noexcept
+    {
+        if (this != &other)
+        {
+            abandon();
+            state_ = std::move(other.state_);
+        }
+        return *this;
+    }
     JobFuture(const JobFuture&) = delete;
     JobFuture& operator=(const JobFuture&) = delete;
 
@@ -49,6 +58,14 @@ public:
 private:
     friend class JobSystem;
     explicit JobFuture(std::shared_ptr<detail::JobValueState<Value>> state) noexcept : state_(std::move(state)) {}
+
+    void abandon() noexcept
+    {
+        if (state_)
+        {
+            state_->abandon_result();
+        }
+    }
 
     std::shared_ptr<detail::JobValueState<Value>> state_;
 };

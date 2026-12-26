@@ -1,5 +1,6 @@
 #pragma once
 
+#include <pico/graphics/light.hpp>
 #include <pico/math/types.hpp>
 #include <pico/reflection/describe.hpp>
 #include <pico/world/components/component_categories.hpp>
@@ -17,14 +18,17 @@ struct SpotLight
     float outer_cone_angle = 0.61086524f;
     bool enabled = true;
     bool cast_shadows = false;
-    float shadow_bias = 0.0005f;
-    float shadow_normal_bias = 1.5f;
+    float shadow_depth_bias = DEFAULT_SHADOW_DEPTH_BIAS;
+    float shadow_normal_bias = DEFAULT_SHADOW_NORMAL_BIAS;
 };
 
 constexpr auto describe(reflect::TypeTag<SpotLight>)
 {
     return reflect::type<SpotLight>(
-        "SpotLight", {.display_name = "Spot Light", .category = component_categories::LIGHTING},
+        "SpotLight",
+        {.display_name = "Spot Light",
+         .category = component_categories::LIGHTING,
+         .removed_fields = light_field_hints::REMOVED_FIELDS},
         reflect::field<&SpotLight::enabled>("enabled"),
         reflect::field<&SpotLight::color>("color", light_field_hints::COLOR),
         reflect::field<&SpotLight::intensity>("intensity", light_field_hints::LOCAL_INTENSITY),
@@ -34,7 +38,7 @@ constexpr auto describe(reflect::TypeTag<SpotLight>)
         reflect::field<&SpotLight::outer_cone_angle>(
             "outer_cone_angle", {.display_name = "Outer Cone", .display_range = {1.0f, 89.0f}, .angle_degrees = true}),
         reflect::field<&SpotLight::cast_shadows>("cast_shadows"),
-        reflect::field<&SpotLight::shadow_bias>("shadow_bias", light_field_hints::SHADOW_DEPTH_BIAS),
+        reflect::field<&SpotLight::shadow_depth_bias>("shadow_depth_bias", light_field_hints::SHADOW_DEPTH_BIAS),
         reflect::field<&SpotLight::shadow_normal_bias>("shadow_normal_bias", light_field_hints::SHADOW_NORMAL_BIAS));
 }
 

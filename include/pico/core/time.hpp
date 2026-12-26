@@ -25,6 +25,7 @@ public:
     void reset() noexcept;
 
     void set_time_scale(float scale) noexcept;
+    void set_paused(bool paused) noexcept { paused_ = paused; }
     void set_max_delta(float seconds) noexcept;
     void set_fixed_delta(float seconds) noexcept;
     void set_frozen(bool frozen) noexcept { desc_.frozen = frozen; }
@@ -34,6 +35,7 @@ public:
     [[nodiscard]] float raw_delta() const noexcept { return raw_delta_seconds_; }
     [[nodiscard]] float fixed_delta() const noexcept { return desc_.fixed_delta_seconds; }
     [[nodiscard]] float time_scale() const noexcept { return time_scale_; }
+    [[nodiscard]] bool paused() const noexcept { return paused_; }
     [[nodiscard]] bool frozen() const noexcept { return desc_.frozen; }
     [[nodiscard]] double elapsed() const noexcept { return elapsed_seconds_; }
     [[nodiscard]] double unscaled_elapsed() const noexcept { return unscaled_elapsed_seconds_; }
@@ -50,6 +52,7 @@ private:
 
     TimeDesc desc_{};
     float time_scale_ = 1.0f;
+    bool paused_ = false;
     float raw_delta_seconds_ = 0.0f;
     float unscaled_delta_seconds_ = 0.0f;
     float delta_seconds_ = 0.0f;

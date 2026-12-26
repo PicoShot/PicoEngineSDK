@@ -26,6 +26,7 @@ struct ProcessRequest
                                                std::stop_token stop = {});
 [[nodiscard]] PICO_API Result<> launch_application(const ProcessRequest& request);
 
+[[nodiscard]] PICO_API Result<std::filesystem::path> executable_path();
 [[nodiscard]] PICO_API std::optional<std::filesystem::path> find_executable(const std::filesystem::path& file_name);
 [[nodiscard]] PICO_API std::optional<std::filesystem::path> environment_folder(const std::string& variable);
 

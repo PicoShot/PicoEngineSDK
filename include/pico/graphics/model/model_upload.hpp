@@ -2,12 +2,15 @@
 
 #include <pico/core/api.hpp>
 #include <pico/core/result.hpp>
+#include <pico/core/time_budget.hpp>
 #include <pico/graphics/model/model.hpp>
+#include <pico/graphics/texture/texture_upload.hpp>
 
 #include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -27,15 +30,18 @@ class PICO_API ModelUpload
 {
 public:
     ModelUpload(std::string name, std::shared_ptr<const ModelAsset> asset, TextureLibrary& textures,
-                MaterialLibrary& materials, MeshLibrary& meshes, ModelMaterialResolver resolve_replacement = {});
+                MaterialLibrary& materials, MeshLibrary& meshes, ModelMaterialResolver resolve_replacement = {},
+                std::optional<AssetKey> file = {});
 
-    [[nodiscard]] Result<ModelRef> advance(std::uint64_t byte_budget);
+    [[nodiscard]] Result<ModelRef> advance(std::uint64_t byte_budget, const TimeBudget& time = TimeBudget::unlimited());
     [[nodiscard]] std::uint64_t last_advance_bytes() const noexcept { return last_advance_bytes_; }
+    [[nodiscard]] std::size_t uploaded_textures() const noexcept { return textures_.size(); }
 
 private:
     [[nodiscard]] bool finished() const noexcept;
-    [[nodiscard]] Result<std::uint64_t> upload_next();
-    [[nodiscard]] Result<std::uint64_t> upload_texture();
+    [[nodiscard]] Result<std::uint64_t> upload_next(std::uint64_t byte_budget);
+    [[nodiscard]] Result<std::uint64_t> upload_texture(std::uint64_t byte_budget);
+    [[nodiscard]] std::optional<TextureSource> texture_source(const TextureLayout& layout) const;
     [[nodiscard]] Result<std::uint64_t> create_material();
     [[nodiscard]] Result<std::uint64_t> upload_primitive();
     [[nodiscard]] Result<MaterialRef> resolve_replacement(AssetId material) const;
@@ -50,6 +56,8 @@ private:
     MaterialLibrary& material_library_;
     MeshLibrary& mesh_library_;
     ModelMaterialResolver resolve_replacement_;
+    std::optional<AssetKey> file_;
+    std::optional<TextureUpload> texture_upload_;
     std::vector<TextureRef> textures_;
     std::vector<ModelMaterial> materials_;
     std::vector<ModelMesh> meshes_;

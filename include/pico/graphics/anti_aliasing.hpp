@@ -155,6 +155,22 @@ struct AntiAliasingSettings
     bool operator==(const AntiAliasingSettings&) const = default;
 };
 
+struct AntiAliasingOptions
+{
+    AntiAliasingMode mode = AntiAliasingMode::SMAA_T2X;
+    AntiAliasingQuality quality = AntiAliasingQuality::HIGH;
+
+    bool operator==(const AntiAliasingOptions&) const = default;
+};
+
+[[nodiscard]] constexpr AntiAliasingSettings anti_aliasing_settings_for(const AntiAliasingOptions& options) noexcept
+{
+    AntiAliasingSettings settings;
+    settings.mode = options.mode;
+    settings.apply_quality_preset(options.quality);
+    return settings;
+}
+
 constexpr auto describe(reflect::TypeTag<AntiAliasingMode>)
 {
     return reflect::enumeration<AntiAliasingMode>("AntiAliasingMode", {{AntiAliasingMode::NONE, "Off"},
@@ -170,6 +186,14 @@ constexpr auto describe(reflect::TypeTag<AntiAliasingQuality>)
                                                                              {AntiAliasingQuality::MEDIUM, "Medium"},
                                                                              {AntiAliasingQuality::HIGH, "High"},
                                                                              {AntiAliasingQuality::ULTRA, "Ultra"}});
+}
+
+constexpr auto describe(reflect::TypeTag<AntiAliasingOptions>)
+{
+    return reflect::type<AntiAliasingOptions>(
+        "AntiAliasingOptions", {.display_name = "Anti-Aliasing"}, reflect::field<&AntiAliasingOptions::mode>("mode"),
+        reflect::field<&AntiAliasingOptions::quality>(
+            "quality", {.shown_when = reflect::when_not("mode", AntiAliasingMode::NONE)}));
 }
 
 constexpr auto describe(reflect::TypeTag<AntiAliasingSettings>)

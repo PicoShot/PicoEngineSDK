@@ -1,5 +1,6 @@
 #pragma once
 
+#include <pico/assets/asset_ref.hpp>
 #include <pico/core/api.hpp>
 #include <pico/reflection/field_hints.hpp>
 #include <pico/reflection/field_kind.hpp>
@@ -8,6 +9,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <string>
+#include <span>
 #include <string_view>
 #include <vector>
 
@@ -20,6 +22,7 @@ struct EnumeratorInfo
 {
     std::int64_t value = 0;
     std::string_view name;
+    std::string_view former_name;
 };
 
 struct EnumInfo
@@ -33,6 +36,7 @@ struct EnumInfo
 
     [[nodiscard]] PICO_API const EnumeratorInfo* find(std::int64_t value) const noexcept;
     [[nodiscard]] PICO_API const EnumeratorInfo* find(std::string_view enumerator_name) const noexcept;
+    [[nodiscard]] PICO_API const EnumeratorInfo* find_saved(std::string_view saved_name) const noexcept;
 };
 
 struct FieldInfo
@@ -43,6 +47,7 @@ struct FieldInfo
     FieldHints hints;
     const TypeInfo* object_type = nullptr;
     const EnumInfo* enum_info = nullptr;
+    AssetRefType asset_type{};
     void* (*address)(void* object) = nullptr;
 
     [[nodiscard]] void* value_in(void* object) const noexcept { return address(object); }
@@ -67,6 +72,9 @@ struct TypeInfo
     std::string display_name;
     std::string_view category;
     std::string_view former_name;
+    std::span<const std::string_view> removed_fields;
+    bool remembered = false;
+    bool remembered_with_transform = false;
     std::size_t size = 0;
     std::size_t alignment = 0;
     std::vector<FieldInfo> fields;
@@ -76,7 +84,7 @@ struct TypeInfo
     void (*destroy)(void* object) = nullptr;
 
     [[nodiscard]] PICO_API const FieldInfo* find_field(std::string_view field_name) const noexcept;
-    [[nodiscard]] PICO_API const FieldInfo* find_renamed_field(std::string_view former_name) const noexcept;
+    [[nodiscard]] PICO_API const FieldInfo* find_renamed_field(std::string_view old_name) const noexcept;
     [[nodiscard]] PICO_API const FieldInfo* enabled_field() const noexcept;
 };
 

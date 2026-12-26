@@ -6,6 +6,7 @@
 #include <pico/graphics/bloom.hpp>
 #include <pico/graphics/gi.hpp>
 #include <pico/graphics/light.hpp>
+#include <pico/graphics/sky/sky.hpp>
 #include <pico/graphics/ssr.hpp>
 #include <pico/graphics/view_effects.hpp>
 #include <pico/graphics/volumetric_fog.hpp>
@@ -18,7 +19,7 @@ namespace pico::detail
 struct ResolvedSceneEffects
 {
     bool has_environment = false;
-    SkySettings sky{};
+    Sky sky{};
     AmbientLight ambient{
         .sky_color = {0.15f, 0.16f, 0.18f},
         .ground_color = {0.08f, 0.08f, 0.08f},

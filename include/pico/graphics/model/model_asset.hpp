@@ -2,19 +2,19 @@
 
 #include <pico/core/api.hpp>
 #include <pico/assets/asset_id.hpp>
-#include <pico/core/result.hpp>
 #include <pico/graphics/material/material.hpp>
 #include <pico/graphics/mesh/mesh.hpp>
-#include <pico/graphics/mesh/vertex.hpp>
+#include <pico/graphics/mesh/packed_vertex.hpp>
 #include <pico/graphics/model/model_part.hpp>
 #include <pico/graphics/texture/texture_asset.hpp>
+#include <pico/graphics/texture/texture_layout.hpp>
 #include <pico/graphics/texture_format.hpp>
 #include <pico/math/types.hpp>
+#include <pico/physics/collision_mesh.hpp>
 #include <pico/world/components.hpp>
 
 #include <cstddef>
 #include <cstdint>
-#include <span>
 #include <string>
 #include <vector>
 
@@ -32,6 +32,7 @@ struct ModelTextureAsset
     std::string name;
     ModelPartId id{};
     TextureAsset image;
+    TextureLayout layout{};
     SamplerType sampler = SamplerType::LINEAR_WRAP;
 };
 
@@ -63,9 +64,10 @@ struct ModelMaterialAsset
 
 struct ModelPrimitiveAsset
 {
-    MeshData data;
+    PackedMesh data;
     Aabb bounds;
     std::int32_t material_index = -1;
+    CollisionMeshRef collision;
 };
 
 struct ModelMeshAsset
@@ -96,8 +98,5 @@ struct ModelAsset
     [[nodiscard]] PICO_API const ModelTextureAsset* find_texture(ModelPartId id) const noexcept;
     [[nodiscard]] PICO_API std::vector<ModelPartId> primitive_ids(const ModelMeshAsset& mesh) const;
 };
-
-[[nodiscard]] PICO_API std::vector<std::byte> serialize(const ModelAsset& asset);
-[[nodiscard]] PICO_API Result<ModelAsset> deserialize_model_asset(std::span<const std::byte> data);
 
 }
