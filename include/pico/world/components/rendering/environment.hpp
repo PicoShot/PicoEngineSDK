@@ -2,6 +2,7 @@
 
 #include <pico/graphics/light.hpp>
 #include <pico/graphics/sky/sky.hpp>
+#include <pico/graphics/wind.hpp>
 #include <pico/reflection/describe.hpp>
 #include <pico/world/components/component_categories.hpp>
 
@@ -19,9 +20,11 @@ struct Environment
     CubemapSkySettings cubemap{};
     AtmosphereSkySettings atmosphere{};
     CloudSettings clouds{};
+    HighCloudSettings high_clouds{};
     StarSettings stars{};
     MoonSettings moon{};
     AmbientLight ambient{};
+    WindSettings wind{};
 
     bool operator==(const Environment&) const = default;
 };
@@ -42,11 +45,14 @@ constexpr auto describe(reflect::TypeTag<Environment>)
             "atmosphere", {.display_name = "Atmosphere", .shown_when = reflect::when("sky_mode", SkyMode::ATMOSPHERE)}),
         reflect::field<&Environment::clouds>(
             "clouds", {.display_name = "Clouds", .shown_when = reflect::when_not("sky_mode", SkyMode::NONE)}),
+        reflect::field<&Environment::high_clouds>(
+            "high_clouds", {.display_name = "High Clouds", .shown_when = reflect::when_not("sky_mode", SkyMode::NONE)}),
         reflect::field<&Environment::stars>(
             "stars", {.display_name = "Stars", .shown_when = reflect::when_not("sky_mode", SkyMode::NONE)}),
         reflect::field<&Environment::moon>(
             "moon", {.display_name = "Moon", .shown_when = reflect::when_not("sky_mode", SkyMode::NONE)}),
-        reflect::field<&Environment::ambient>("ambient", {.display_name = "Ambient Light"}));
+        reflect::field<&Environment::ambient>("ambient", {.display_name = "Ambient Light"}),
+        reflect::field<&Environment::wind>("wind", {.display_name = "Wind"}));
 }
 
 }

@@ -17,6 +17,7 @@
 #include <pico/physics/physics.hpp>
 #include <pico/platform/platform.hpp>
 #include <pico/reflection/type_registry.hpp>
+#include <pico/terrain/terrains.hpp>
 #include <pico/window/window.hpp>
 #include <pico/window/window_types.hpp>
 #include <pico/world/component_registry.hpp>
@@ -52,11 +53,11 @@ struct ApplicationDesc
     AudioDesc audio;
     bool scene_driven_effects = false;
     bool submit_world_cameras = true;
-    bool wait_for_pipelines = false;
     bool simulation_paused = false;
     std::string engine_assets = "engine";
     std::string project_assets;
     std::string editor_assets;
+    bool remember_layout = true;
     std::optional<AssetPackage> asset_package;
     std::string log_file;
 };
@@ -79,6 +80,7 @@ public:
     [[nodiscard]] World& world() noexcept;
     [[nodiscard]] TextureStreamer& texture_streamer() noexcept;
     [[nodiscard]] Physics& physics() noexcept;
+    [[nodiscard]] Terrains& terrains() noexcept;
     [[nodiscard]] Audio& audio() noexcept;
     [[nodiscard]] InputSystem& input() noexcept;
     [[nodiscard]] DebugUi& debug_ui() noexcept;
@@ -113,7 +115,7 @@ private:
     void run_frames();
     void update_audio(float delta_seconds, bool minimized);
     [[nodiscard]] Result<> render_frame();
-    void reload_changed_project_shaders();
+    void reload_changed_shaders();
     void stop();
 
     ApplicationDesc desc_;
@@ -131,6 +133,7 @@ private:
     std::unique_ptr<SkyTextureAssets> sky_textures_;
     std::unique_ptr<DebugUi> debug_ui_;
     std::unique_ptr<World> world_;
+    std::unique_ptr<Terrains> terrains_;
     Physics* physics_ = nullptr;
     std::unique_ptr<detail::WorldRenderBridge> world_bridge_;
     std::unique_ptr<Audio> audio_;

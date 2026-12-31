@@ -5,6 +5,7 @@
 #include <pico/graphics/shader/shader_reflection.hpp>
 
 #include <cstddef>
+#include <optional>
 #include <span>
 #include <string>
 #include <vector>
@@ -35,6 +36,7 @@ struct SurfacePassShader
 struct ShaderAsset
 {
     std::vector<ShaderVariantCode> variants;
+    std::optional<ShaderVariantCode> debug_views;
     ShaderReflection reflection;
     std::vector<SurfacePassShader> surface_passes;
 

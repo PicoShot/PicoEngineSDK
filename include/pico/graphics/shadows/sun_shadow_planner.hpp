@@ -27,6 +27,7 @@ struct SunShadowView
     ShadowLightSetup light;
     RenderLayerMask casters = ALL_GAME_LAYERS;
     bool only_still_casters = false;
+    bool lights_unseen_places = false;
 };
 
 struct SunShadowPlan

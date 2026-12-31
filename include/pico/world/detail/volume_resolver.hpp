@@ -4,6 +4,7 @@
 #include <pico/graphics/ao.hpp>
 #include <pico/graphics/auto_exposure.hpp>
 #include <pico/graphics/bloom.hpp>
+#include <pico/graphics/color_grading.hpp>
 #include <pico/graphics/gi.hpp>
 #include <pico/graphics/light.hpp>
 #include <pico/graphics/sky/sky.hpp>
@@ -25,6 +26,7 @@ struct ResolvedSceneEffects
         .ground_color = {0.08f, 0.08f, 0.08f},
         .intensity = 0.25f,
     };
+    WindSettings wind{};
 
     bool has_volumes = false;
     BloomSettings bloom{
@@ -34,6 +36,7 @@ struct ResolvedSceneEffects
         .mode = ExposureMode::MANUAL,
     };
     float manual_exposure = 1.0f;
+    ColorGradingSettings color_grading{};
     AmbientOcclusionSettings ao{
         .enabled = false,
     };
@@ -54,9 +57,11 @@ struct ResolvedSceneEffects
     {
         return {.sky = sky,
                 .ambient = ambient,
+                .wind = wind,
                 .bloom = bloom,
                 .exposure = exposure,
                 .manual_exposure = manual_exposure,
+                .color_grading = color_grading,
                 .ao = ao,
                 .ssr = ssr,
                 .ssilvb = ssilvb,

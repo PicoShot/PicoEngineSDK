@@ -35,6 +35,10 @@ public:
     void set_upscaling(const UpscalingOptions& options);
     void use_project_upscaling();
 
+    [[nodiscard]] FrameGenerationMode frame_generation() const noexcept;
+    void set_frame_generation(FrameGenerationMode mode);
+    void use_project_frame_generation();
+
     [[nodiscard]] WindowMode window_mode() const noexcept;
     void set_window_mode(WindowMode mode);
     void use_project_window_mode();

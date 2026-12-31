@@ -80,7 +80,9 @@ public:
     AssetManager& operator=(const AssetManager&) = delete;
     [[nodiscard]] Result<> open();
     [[nodiscard]] Result<> refresh(AssetCatalog catalog, std::span<const StringId> changed);
+    [[nodiscard]] Result<> accept_written_file(AssetId id);
     [[nodiscard]] std::optional<AssetEntry> find_entry(AssetKey key) const;
+    [[nodiscard]] std::optional<AssetIdentity> find_identity(AssetKey key) const;
     [[nodiscard]] std::vector<AssetEntry> find_entries(AssetKind kind) const;
     [[nodiscard]] std::optional<AssetReference> stable_reference(AssetId id) const;
     [[nodiscard]] std::optional<std::filesystem::file_time_type> cooked_write_time(AssetId id) const;

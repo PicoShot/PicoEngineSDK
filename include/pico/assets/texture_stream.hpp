@@ -46,6 +46,7 @@ public:
     TextureStream& operator=(const TextureStream&) = delete;
 
     [[nodiscard]] TextureHandle acquire(const AssetEntry& texture);
+    [[nodiscard]] bool is_idle() const noexcept { return streamed_.empty(); }
     void update();
 
 private:

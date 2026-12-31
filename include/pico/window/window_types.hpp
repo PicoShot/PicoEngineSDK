@@ -25,6 +25,7 @@ struct WindowDesc
     std::string title = "PicoEngine";
     Size size{1280, 720};
     bool resizable = true;
+    bool visible = true;
     WindowMode mode = WindowMode::WINDOWED;
     std::optional<DisplayId> display;
 };
@@ -35,6 +36,7 @@ struct WindowMetrics
     Size pixel_size;
     float display_scale{};
     DisplayId display{};
+    double refresh_hz{};
     WindowMode mode = WindowMode::WINDOWED;
 };
 

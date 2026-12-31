@@ -9,7 +9,7 @@ namespace pico
 
 inline constexpr std::array<std::string_view, 5> TEXTURE_SOURCE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".tga", ".hdr"};
 inline constexpr std::array<std::string_view, 4> MODEL_SOURCE_EXTENSIONS = {".gltf", ".glb", ".obj", ".fbx"};
-inline constexpr std::array<std::string_view, 4> AUDIO_SOURCE_EXTENSIONS = {".wav", ".flac", ".mp3", ".ogg"};
+inline constexpr std::array<std::string_view, 5> AUDIO_SOURCE_EXTENSIONS = {".wav", ".flac", ".mp3", ".ogg", ".opus"};
 inline constexpr std::array<std::string_view, 1> SHADER_SOURCE_EXTENSIONS = {".slang"};
 inline constexpr std::array<std::string_view, 1> SHADER_GRAPH_EXTENSIONS = {".pgraph"};
 inline constexpr std::string_view SHADER_SUBGRAPH_EXTENSION = ".psubgraph";

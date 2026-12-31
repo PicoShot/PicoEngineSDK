@@ -10,7 +10,6 @@
 #include <cstdint>
 #include <optional>
 #include <span>
-#include <string_view>
 #include <vector>
 
 namespace pico::detail
@@ -21,14 +20,14 @@ class PICO_API MaterialValues
 public:
     MaterialValues(const ShaderBlock& block, const MaterialValues* parent);
 
-    const ShaderUniform* set_uniform(std::string_view name, ShaderDataType type, const void* value);
-    [[nodiscard]] bool get_uniform(std::string_view name, ShaderDataType type, void* out) const noexcept;
-    bool set_texture(std::string_view name, TextureRef texture);
-    bool set_sampler(std::string_view name, SamplerType sampler);
-    void reset(std::string_view name);
+    const ShaderUniform* set_uniform(StringId id, ShaderDataType type, const void* value);
+    [[nodiscard]] bool get_uniform(StringId id, ShaderDataType type, void* out) const noexcept;
+    bool set_texture(StringId id, TextureRef texture);
+    bool set_sampler(StringId id, SamplerType sampler);
+    void reset(StringId id);
     void copy_overrides_from(const MaterialValues& previous);
-    [[nodiscard]] bool overrides(std::string_view name) const noexcept;
-    [[nodiscard]] std::size_t find_resource(std::string_view name) const noexcept;
+    [[nodiscard]] bool overrides(StringId id) const noexcept;
+    [[nodiscard]] std::size_t find_resource(StringId id) const noexcept;
 
     void resolve_uniforms(std::span<std::byte> out) const;
     [[nodiscard]] std::span<const std::byte> resolved_uniform(std::size_t index) const noexcept;
@@ -39,7 +38,7 @@ public:
     [[nodiscard]] const ShaderBlock& block() const noexcept { return block_; }
 
 private:
-    [[nodiscard]] std::size_t resource_index(std::string_view name, bool sampler) const noexcept;
+    [[nodiscard]] std::size_t resource_index(StringId id, bool sampler) const noexcept;
 
     const ShaderBlock& block_;
     const MaterialValues* parent_;

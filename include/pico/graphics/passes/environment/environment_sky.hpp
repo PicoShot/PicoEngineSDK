@@ -1,11 +1,9 @@
 #pragma once
 
 #include <pico/graphics/passes/environment/sky_images.hpp>
+#include <pico/graphics/sky/cloud_drift.hpp>
 #include <pico/graphics/sky/sky.hpp>
 #include <pico/graphics/sky/sky_lights.hpp>
-
-#include <glm/ext/vector_double2.hpp>
-#include <glm/ext/vector_double3.hpp>
 
 #include <cstdint>
 
@@ -24,7 +22,7 @@ struct EnvironmentSky
     Sky sky;
     SkyImages images;
     SkyLights lights;
-    glm::dvec2 cloud_drift{0.0};
+    CloudDrift cloud_drift;
     Vec3 viewer{0.0f};
 
     [[nodiscard]] SkyChange change_since(const EnvironmentSky& earlier) const noexcept;
@@ -32,7 +30,7 @@ struct EnvironmentSky
 private:
     [[nodiscard]] bool has_same_settings(const EnvironmentSky& other) const noexcept;
     [[nodiscard]] bool is_lit_by_sun() const noexcept;
-    [[nodiscard]] glm::dvec3 viewer_among_clouds() const noexcept;
+    [[nodiscard]] float cloud_turn_since(const EnvironmentSky& earlier) const noexcept;
 };
 
 }

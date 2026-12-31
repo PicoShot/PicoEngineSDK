@@ -13,6 +13,7 @@ struct AtmosphereSkySettings
     Vec3 air_color{0.1753f, 0.4096f, 1.0f};
     float haze_density = 1.0f;
     float haze_focus = 0.8f;
+    float distance_haze = 1.0f;
     float ozone_density = 1.0f;
     Vec3 ground_color{0.3f};
     float altitude = 0.0f;
@@ -37,6 +38,10 @@ constexpr auto describe(reflect::TypeTag<AtmosphereSkySettings>)
                              .tooltip = "Dust and moisture near the ground. More makes the horizon whiter"}),
         reflect::field<&Settings::haze_focus>(
             "haze_focus", {.display_range = {0.0f, 0.95f}, .tooltip = "How tightly the glow gathers around the sun"}),
+        reflect::field<&Settings::distance_haze>(
+            "distance_haze", {.display_range = {0.0f, 20.0f},
+                              .tooltip = "How soon the air hides far ground. 1 is Earth. More makes small worlds look "
+                                         "larger. 0 turns it off"}),
         reflect::field<&Settings::ozone_density>(
             "ozone_density", {.display_range = {0.0f, 5.0f}, .tooltip = "Keeps the sky blue after sunset"}),
         reflect::field<&Settings::ground_color>(

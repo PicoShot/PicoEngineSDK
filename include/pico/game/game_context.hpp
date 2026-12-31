@@ -30,12 +30,14 @@ class PrefabAssets;
 class Renderer;
 class SceneCanvas;
 class SceneManager;
+class Terrains;
 class World;
 
 struct GameContext
 {
     World& world;
     Physics& physics;
+    Terrains& terrains;
     Audio& audio;
     InputSystem& input;
     AssetManager& assets;

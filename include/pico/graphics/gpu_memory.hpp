@@ -31,10 +31,11 @@ enum class GpuMemoryCategory : std::uint8_t
     RENDER_GRAPH,
     EFFECTS,
     SCENE_DATA,
+    TERRAIN,
     INTERFACE,
 };
 
-inline constexpr std::size_t GPU_MEMORY_CATEGORY_COUNT = 7;
+inline constexpr std::size_t GPU_MEMORY_CATEGORY_COUNT = 8;
 
 struct GpuMemoryResource
 {

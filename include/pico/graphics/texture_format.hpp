@@ -28,6 +28,9 @@ enum class TextureFormat : std::uint8_t
     R32_UINT,
     RG32_FLOAT,
     BC6H_UFLOAT,
+    D16_UNORM,
+    RGBA16_UNORM,
+    RG32_UINT,
 };
 
 [[nodiscard]] constexpr bool is_block_compressed(TextureFormat format) noexcept
@@ -60,9 +63,12 @@ enum class TextureFormat : std::uint8_t
         return 1u;
     case TextureFormat::RG8_UNORM:
     case TextureFormat::R16_FLOAT:
+    case TextureFormat::D16_UNORM:
         return 2u;
     case TextureFormat::RGBA16_FLOAT:
+    case TextureFormat::RGBA16_UNORM:
     case TextureFormat::RG32_FLOAT:
+    case TextureFormat::RG32_UINT:
     case TextureFormat::BC4_UNORM:
         return 8u;
     case TextureFormat::RGBA32_FLOAT:
@@ -106,6 +112,8 @@ enum class TextureFormat : std::uint8_t
         return "RG16_FLOAT";
     case TextureFormat::RGBA16_FLOAT:
         return "RGBA16_FLOAT";
+    case TextureFormat::RGBA16_UNORM:
+        return "RGBA16_UNORM";
     case TextureFormat::RGBA32_FLOAT:
         return "RGBA32_FLOAT";
     case TextureFormat::R11G11B10_FLOAT:
@@ -120,8 +128,12 @@ enum class TextureFormat : std::uint8_t
         return "R32_UINT";
     case TextureFormat::RG32_FLOAT:
         return "RG32_FLOAT";
+    case TextureFormat::RG32_UINT:
+        return "RG32_UINT";
     case TextureFormat::D32_FLOAT:
         return "D32_FLOAT";
+    case TextureFormat::D16_UNORM:
+        return "D16_UNORM";
     case TextureFormat::BC4_UNORM:
         return "BC4_UNORM";
     case TextureFormat::BC5_UNORM:

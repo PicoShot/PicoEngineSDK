@@ -80,12 +80,73 @@ enum class ReflectionQuality : std::uint32_t
     HIGH = 3,
 };
 
+enum class CloudQuality : std::uint32_t
+{
+    LOW = 1,
+    MEDIUM = 2,
+    HIGH = 3,
+};
+
 enum class ReflectionProbeSize : std::uint32_t
 {
     SIZE_128 = 128,
     SIZE_256 = 256,
     SIZE_512 = 512,
 };
+
+enum class TerrainQuality : std::uint32_t
+{
+    LOW = 1,
+    MEDIUM = 2,
+    HIGH = 3,
+    ULTRA = 4,
+};
+
+enum class VegetationDistance : std::uint32_t
+{
+    LOW = 1,
+    MEDIUM = 2,
+    HIGH = 3,
+    ULTRA = 4,
+};
+
+enum class GrassQuality : std::uint32_t
+{
+    OFF = 0,
+    LOW = 1,
+    MEDIUM = 2,
+    HIGH = 3,
+};
+
+constexpr auto describe(reflect::TypeTag<TerrainQuality>)
+{
+    return reflect::enumeration<TerrainQuality>("TerrainQuality", {{TerrainQuality::LOW, "Low"},
+                                                                   {TerrainQuality::MEDIUM, "Medium"},
+                                                                   {TerrainQuality::HIGH, "High"},
+                                                                   {TerrainQuality::ULTRA, "Ultra"}});
+}
+
+constexpr auto describe(reflect::TypeTag<VegetationDistance>)
+{
+    return reflect::enumeration<VegetationDistance>("VegetationDistance", {{VegetationDistance::LOW, "Low"},
+                                                                           {VegetationDistance::MEDIUM, "Medium"},
+                                                                           {VegetationDistance::HIGH, "High"},
+                                                                           {VegetationDistance::ULTRA, "Ultra"}});
+}
+
+constexpr auto describe(reflect::TypeTag<GrassQuality>)
+{
+    return reflect::enumeration<GrassQuality>("GrassQuality", {{GrassQuality::OFF, "Off"},
+                                                               {GrassQuality::LOW, "Low"},
+                                                               {GrassQuality::MEDIUM, "Medium"},
+                                                               {GrassQuality::HIGH, "High"}});
+}
+
+constexpr auto describe(reflect::TypeTag<CloudQuality>)
+{
+    return reflect::enumeration<CloudQuality>(
+        "CloudQuality", {{CloudQuality::LOW, "Low"}, {CloudQuality::MEDIUM, "Medium"}, {CloudQuality::HIGH, "High"}});
+}
 
 constexpr auto describe(reflect::TypeTag<ReflectionProbeSize>)
 {

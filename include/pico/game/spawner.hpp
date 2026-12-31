@@ -49,7 +49,7 @@ private:
         std::shared_ptr<const ModelSlot> model;
     };
 
-    [[nodiscard]] Entity spawn_prefab(const AssetEntry& prefab, const EntitySpawnOptions& options);
+    [[nodiscard]] Entity spawn_prefab(AssetId prefab, const EntitySpawnOptions& options);
     [[nodiscard]] Entity spawn_model(const AssetKey& model, const EntitySpawnOptions& options);
     [[nodiscard]] Entity create_root(const EntitySpawnOptions& options);
     [[nodiscard]] static bool finish(const WaitingModel& waiting);

@@ -3,6 +3,7 @@
 #include <pico/graphics/ao.hpp>
 #include <pico/graphics/auto_exposure.hpp>
 #include <pico/graphics/bloom.hpp>
+#include <pico/graphics/color_grading.hpp>
 #include <pico/graphics/gi.hpp>
 #include <pico/graphics/ssr.hpp>
 #include <pico/graphics/volumetric_fog.hpp>
@@ -27,6 +28,9 @@ struct PostProcessVolume
     bool override_exposure = false;
     AutoExposureSettings exposure{};
     float manual_exposure = 1.0f;
+
+    bool override_color_grading = false;
+    ColorGradingSettings color_grading{};
 
     bool override_ao = false;
     AmbientOcclusionSettings ao{};
@@ -70,6 +74,8 @@ constexpr auto describe(reflect::TypeTag<PostProcessVolume>)
         reflect::field<&Vol::manual_exposure>("manual_exposure", {.display_range = {0.01f, 10.0f},
                                                                   .display_format = "%.2f",
                                                                   .shown_when = reflect::when("override_exposure")}),
+        reflect::field<&Vol::override_color_grading>("override_color_grading"),
+        reflect::field<&Vol::color_grading>("color_grading", {.shown_when = reflect::when("override_color_grading")}),
         reflect::field<&Vol::override_ao>("override_ao"),
         reflect::field<&Vol::ao>("ao", {.shown_when = reflect::when("override_ao")}),
         reflect::field<&Vol::override_ssr>("override_ssr"),

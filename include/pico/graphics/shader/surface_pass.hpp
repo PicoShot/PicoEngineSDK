@@ -16,8 +16,6 @@ enum class SurfacePass : std::uint8_t
     DEPTH_ALPHA,
     VELOCITY,
     VELOCITY_ALPHA,
-    GBUFFER,
-    GBUFFER_ALPHA,
     SHADOW,
     SHADOW_ALPHA,
     PICK,
@@ -25,6 +23,10 @@ enum class SurfacePass : std::uint8_t
     OUTLINE,
     OUTLINE_ALPHA,
     VOXELIZE,
+    CARD,
+    TRIANGLE,
+    TRIANGLE_ALPHA,
+    VISIBLE_GBUFFER,
 };
 
 struct SurfacePassInfo
@@ -40,8 +42,6 @@ inline constexpr std::array SURFACE_PASSES{
     SurfacePassInfo{SurfacePass::DEPTH_ALPHA, "DEPTH", true, true},
     SurfacePassInfo{SurfacePass::VELOCITY, "VELOCITY", false, false},
     SurfacePassInfo{SurfacePass::VELOCITY_ALPHA, "VELOCITY", true, true},
-    SurfacePassInfo{SurfacePass::GBUFFER, "GBUFFER", false, true},
-    SurfacePassInfo{SurfacePass::GBUFFER_ALPHA, "GBUFFER", true, true},
     SurfacePassInfo{SurfacePass::SHADOW, "SHADOW", false, false},
     SurfacePassInfo{SurfacePass::SHADOW_ALPHA, "SHADOW", true, true},
     SurfacePassInfo{SurfacePass::PICK, "PICK", false, false},
@@ -49,6 +49,10 @@ inline constexpr std::array SURFACE_PASSES{
     SurfacePassInfo{SurfacePass::OUTLINE, "OUTLINE", false, false},
     SurfacePassInfo{SurfacePass::OUTLINE_ALPHA, "OUTLINE", true, true},
     SurfacePassInfo{SurfacePass::VOXELIZE, "VOXELIZE", false, true},
+    SurfacePassInfo{SurfacePass::CARD, "CARD", false, true},
+    SurfacePassInfo{SurfacePass::TRIANGLE, "TRIANGLE", false, true},
+    SurfacePassInfo{SurfacePass::TRIANGLE_ALPHA, "TRIANGLE", true, true},
+    SurfacePassInfo{SurfacePass::VISIBLE_GBUFFER, "VISIBLE_GBUFFER", false, true},
 };
 
 inline constexpr std::size_t SURFACE_PASS_COUNT = SURFACE_PASSES.size();

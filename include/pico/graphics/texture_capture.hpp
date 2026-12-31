@@ -8,6 +8,13 @@
 
 namespace pico
 {
+struct TextureCaptureRequest
+{
+    std::string name;
+    std::uint32_t mip = 0;
+    std::uint32_t layer = 0;
+};
+
 struct CapturedTexture
 {
     std::string name;
@@ -15,4 +22,5 @@ struct CapturedTexture
     std::string format;
     std::vector<std::uint8_t> bytes;
 };
+
 }

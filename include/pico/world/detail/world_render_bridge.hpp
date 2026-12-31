@@ -49,6 +49,9 @@ private:
     void submit_cameras();
     void submit_lights();
     void submit_reflection_probes();
+    void submit_terrains();
+    void submit_waters();
+    void submit_plant_pressers();
     void on_render_source_changed(entt::registry& registry, entt::entity entity);
     void on_proxy_destroyed(entt::registry& registry, entt::entity entity);
 
@@ -60,6 +63,7 @@ private:
     std::vector<entt::entity> pending_;
     std::vector<entt::entity> awaiting_pipelines_;
     std::vector<PendingView> views_;
+    std::vector<PlantPresser> plant_pressers_;
 };
 
 }

@@ -26,6 +26,7 @@ public:
     PICO_API void request(std::uint64_t frame) noexcept;
     PICO_API void refresh(std::uint64_t frame) noexcept;
     PICO_API void notice_object(std::uint32_t slot, std::uint64_t frame);
+    PICO_API void notice_ground(std::uint64_t frame) noexcept;
     PICO_API void notice_light(std::uint64_t frame) noexcept;
     PICO_API void notice_move(std::uint64_t frame) noexcept;
     PICO_API void clear() noexcept;

@@ -16,6 +16,7 @@ struct CloudSettings
     float thickness = 600.0f;
     float scale = 1.0f;
     float detail = 1.0f;
+    float raggedness = 0.5f;
     float wind_speed = 12.0f;
     float wind_direction_degrees = 45.0f;
     float visibility = 60.0f;
@@ -44,6 +45,10 @@ constexpr auto describe(reflect::TypeTag<CloudSettings>)
             "thickness", {.display_range = {50.0f, 3000.0f}, .display_format = "%.0f m", .shown_when = WHEN_ENABLED}),
         reflect::field<&Settings::scale>("scale", {.display_range = {0.1f, 5.0f}, .shown_when = WHEN_ENABLED}),
         reflect::field<&Settings::detail>("detail", {.display_range = {0.0f, 2.0f}, .shown_when = WHEN_ENABLED}),
+        reflect::field<&Settings::raggedness>(
+            "raggedness", {.display_range = {0.0f, 1.0f},
+                           .shown_when = WHEN_ENABLED,
+                           .tooltip = "How torn the edges are, with loose scraps around the clouds"}),
         reflect::field<&Settings::wind_speed>(
             "wind_speed", {.display_range = {0.0f, 200.0f}, .display_format = "%.0f m/s", .shown_when = WHEN_ENABLED}),
         reflect::field<&Settings::wind_direction_degrees>("wind_direction_degrees",

@@ -25,7 +25,11 @@ struct GraphicsQuality
     AmbientOcclusionQuality ambient_occlusion = AmbientOcclusionQuality::MEDIUM;
     IndirectLightQuality indirect_light = IndirectLightQuality::MEDIUM;
     ReflectionQuality reflections = ReflectionQuality::MEDIUM;
+    CloudQuality clouds = CloudQuality::HIGH;
     ReflectionProbeSize max_reflection_probe_size = ReflectionProbeSize::SIZE_512;
+    TerrainQuality terrain = TerrainQuality::HIGH;
+    VegetationDistance vegetation_distance = VegetationDistance::HIGH;
+    GrassQuality grass = GrassQuality::HIGH;
 
     bool operator==(const GraphicsQuality&) const = default;
 };

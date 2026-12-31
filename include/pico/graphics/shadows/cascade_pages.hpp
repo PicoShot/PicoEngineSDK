@@ -4,6 +4,7 @@
 #include <pico/core/geometry.hpp>
 #include <pico/graphics/detail/gpu_scene_data.hpp>
 #include <pico/graphics/render_layers.hpp>
+#include <pico/graphics/shadows/light_space_view.hpp>
 #include <pico/graphics/shadows/shadow_cascades.hpp>
 #include <pico/graphics/shadows/shadow_casters.hpp>
 #include <pico/graphics/shadows/shadow_raster.hpp>
@@ -11,6 +12,7 @@
 
 #include <array>
 #include <cstdint>
+#include <optional>
 #include <span>
 
 namespace pico::detail
@@ -32,7 +34,7 @@ public:
 
     PICO_API void aim(const CascadeRegion& region) noexcept;
     PICO_API void invalidate(std::span<const ShadowCasterChange> changes) noexcept;
-    PICO_API void add_outdated_to(ShadowRasters& rasters) noexcept;
+    PICO_API void add_outdated_to(ShadowRasters& rasters, const std::optional<SightLimit>& sight) noexcept;
     void forget() noexcept { valid_rows_.fill(0); }
 
     [[nodiscard]] PICO_API GpuShadowCascade cascade(float depth_bias, float normal_bias) const noexcept;
@@ -60,6 +62,14 @@ private:
     void scroll_to(std::int32_t left, std::int32_t top) noexcept;
     void update_matrix() noexcept;
     void invalidate(const ShadowCaster& caster) noexcept;
+    [[nodiscard]] Rows missing_pages() const noexcept;
+    [[nodiscard]] Rows pages_in(const LightSpaceView& view) const noexcept;
+    [[nodiscard]] static Block first_block(const Rows& pages) noexcept;
+    [[nodiscard]] static Block enclosing_block(const Rows& pages) noexcept;
+    static void remove(Rows& pages, const Block& block) noexcept;
+    void add_seen_to(ShadowRasters& rasters, Rows missing) noexcept;
+    void add_unseen_to(ShadowRasters& rasters, const Rows& missing) noexcept;
+    void draw(ShadowRasters& rasters, const Block& block) noexcept;
     void add_block_to(ShadowRasters& rasters, const Block& block) const;
 
     CascadeRegion region_;

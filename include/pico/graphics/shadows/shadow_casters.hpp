@@ -5,6 +5,7 @@
 #include <pico/math/types.hpp>
 
 #include <cstdint>
+#include <limits>
 #include <span>
 #include <vector>
 
@@ -39,6 +40,8 @@ struct ShadowCasterChange
     ShadowCaster before;
     ShadowCaster after;
     std::uint32_t slot = 0;
+    float largest_texel = std::numeric_limits<float>::infinity();
+    bool is_only_detail = false;
 };
 
 class ShadowCasters
@@ -47,8 +50,10 @@ public:
     static constexpr std::uint32_t FRAMES_UNTIL_STILL = 60;
 
     PICO_API void update(RenderScene& scene, JobSystem& jobs, bool is_scene_start = false);
+    void set_ground_changes(std::span<const ShadowCasterChange> changes) noexcept { ground_changes_ = changes; }
 
     [[nodiscard]] std::span<const ShadowCasterChange> changes() const noexcept { return changes_; }
+    [[nodiscard]] std::span<const ShadowCasterChange> ground_changes() const noexcept { return ground_changes_; }
     [[nodiscard]] std::span<const std::uint32_t> moving_slots() const noexcept { return moving_; }
     [[nodiscard]] std::span<const ShadowCaster> all() const noexcept { return casters_; }
     [[nodiscard]] const ShadowCaster& caster(std::uint32_t slot) const noexcept { return casters_[slot]; }
@@ -68,6 +73,7 @@ private:
     std::vector<std::uint32_t> touched_;
     std::vector<ShadowCasterChange> read_;
     std::vector<ShadowCasterChange> changes_;
+    std::span<const ShadowCasterChange> ground_changes_;
     std::uint32_t frame_ = 0;
 };
 

@@ -36,7 +36,7 @@ public:
     MaterialPipelines(const MaterialPipelines&) = delete;
     MaterialPipelines& operator=(const MaterialPipelines&) = delete;
 
-    [[nodiscard]] bool prepare(const Material& material);
+    [[nodiscard]] bool prepare(Material& material);
     [[nodiscard]] Result<> prepare(std::span<const MaterialPermutation> permutations);
     [[nodiscard]] PipelineProgress progress() const noexcept;
     [[nodiscard]] std::uint32_t compiled_while_drawing() const noexcept;

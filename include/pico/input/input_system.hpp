@@ -1,6 +1,7 @@
 #pragma once
 
 #include <pico/core/api.hpp>
+#include <pico/core/hash.hpp>
 #include <pico/core/result.hpp>
 #include <pico/core/signal.hpp>
 #include <pico/events/event.hpp>
@@ -9,6 +10,7 @@
 #include <pico/input/detail/input_context.hpp>
 #include <pico/input/gamepad.hpp>
 #include <pico/input/input_action_map.hpp>
+#include <pico/input/input_action_path.hpp>
 #include <pico/input/keyboard.hpp>
 #include <pico/input/mouse.hpp>
 #include <pico/input/rebind_operation.hpp>
@@ -19,6 +21,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <unordered_map>
 #include <vector>
 
 namespace pico
@@ -47,8 +50,8 @@ public:
     [[nodiscard]] std::size_t map_count() const noexcept { return maps_.size(); }
     [[nodiscard]] InputActionMap& map_at(std::size_t index) const;
     void remove_map(std::string_view name);
-    [[nodiscard]] InputAction* find_action(std::string_view path) const noexcept;
-    [[nodiscard]] InputAction& action(std::string_view path);
+    [[nodiscard]] InputAction* find_action(StringId path) const noexcept;
+    [[nodiscard]] InputAction& action(const InputActionPath& path);
 
     void load_actions(const InputActionsDocument& document);
     void unload_actions();
@@ -128,6 +131,8 @@ private:
 
     [[nodiscard]] std::unique_ptr<InputActionMap> take_map(const InputMapDocument& document);
     [[nodiscard]] InputActionMap& missing_map(std::string_view name);
+    void index_action(InputAction& action);
+    void index_actions();
     void evaluate_actions_using(InputControl control);
     void evaluate_all_actions();
     void note_scheme(InputScheme scheme);
@@ -150,6 +155,7 @@ private:
     std::vector<std::unique_ptr<InputActionMap>> maps_;
     std::vector<std::unique_ptr<InputActionMap>> retired_maps_;
     std::vector<std::unique_ptr<InputActionMap>> missing_maps_;
+    std::unordered_map<StringId, InputAction*> actions_by_path_;
     InputScheme scheme_ = InputScheme::KEYBOARD_MOUSE;
     CursorMode cursor_mode_ = CursorMode::NORMAL;
     bool cursor_released_ = false;

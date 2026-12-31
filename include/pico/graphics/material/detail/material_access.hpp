@@ -20,15 +20,21 @@ struct MaterialAccess
     {
         return material.program_;
     }
+    [[nodiscard]] static ShaderFeatureMask features(const Material& material) noexcept { return material.features_; }
+    static void refresh_variant(Material& material) { material.refresh_variant(); }
     [[nodiscard]] static ShaderVariants& variants(const Material& material) noexcept { return *material.variants_; }
     [[nodiscard]] static std::uint32_t record_offset(const Material& material) noexcept
     {
         return material.record_offset_;
     }
-    [[nodiscard]] static std::uint32_t& buffer_index(Material& material) noexcept { return material.buffer_index_; }
     [[nodiscard]] static std::uint32_t& dirty_index(Material& material) noexcept { return material.dirty_index_; }
-    [[nodiscard]] static bool resolve_record(Material& material, std::vector<std::byte>& out);
-    static bool forget_moved_textures(Material& material, std::uint64_t seen_moves) noexcept;
+    [[nodiscard]] static std::vector<TextureUse>& texture_uses(Material& material) noexcept
+    {
+        return material.texture_uses_;
+    }
+    [[nodiscard]] static bool resolve_record(Material& material, std::vector<std::byte>& out,
+                                             std::vector<std::uint32_t>& texture_slots);
+    static void forget_upload(Material& material) noexcept { material.uploaded_revision_ = UINT64_MAX; }
     [[nodiscard]] static std::uint64_t state_epoch() noexcept;
     [[nodiscard]] static std::uint64_t state_revision(const Material& material) noexcept
     {

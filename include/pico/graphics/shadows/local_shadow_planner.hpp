@@ -4,6 +4,7 @@
 #include <pico/core/geometry.hpp>
 #include <pico/graphics/detail/gpu_scene_data.hpp>
 #include <pico/graphics/light.hpp>
+#include <pico/graphics/shadows/frustum.hpp>
 #include <pico/graphics/shadows/local_shadow_projection.hpp>
 #include <pico/graphics/shadows/shadow_casters.hpp>
 #include <pico/graphics/shadows/shadow_raster.hpp>
@@ -13,6 +14,7 @@
 #include <array>
 #include <cstdint>
 #include <span>
+#include <unordered_map>
 #include <vector>
 
 namespace pico
@@ -25,7 +27,7 @@ namespace pico::detail
 
 struct ShadowViewer
 {
-    Mat4 view_projection{1.0f};
+    Frustum frustum;
     Vec3 position{0.0f};
     float pixel_scale = 1.0f;
     bool is_orthographic = false;
@@ -77,6 +79,7 @@ private:
     };
 
     [[nodiscard]] Shadow* find(std::uint64_t id) noexcept;
+    void index_shadows();
     [[nodiscard]] Candidate rate(const LocalShadowLight& light, std::uint32_t index,
                                  std::span<const ShadowViewer> viewers);
     void choose_lights(std::span<const LocalShadowLight> lights, std::span<const ShadowViewer> viewers);
@@ -85,13 +88,14 @@ private:
     [[nodiscard]] bool allocate_tiles(Shadow& shadow, std::uint32_t tile_size) noexcept;
     void remove_finished(float delta_seconds);
     void place_shadows(std::span<const LocalShadowLight> lights, float delta_seconds);
-    void repack() noexcept;
+    void repack();
     void write_tiles();
 
     std::uint32_t largest_tile_ = 0;
     ShadowTileAllocator allocator_;
     std::vector<Candidate> candidates_;
     std::vector<Shadow> shadows_;
+    std::unordered_map<std::uint64_t, std::uint32_t> shadow_slots_;
     std::vector<std::uint64_t> waiting_;
     std::vector<std::uint64_t> was_waiting_;
     std::vector<std::int32_t> first_tiles_;

@@ -18,6 +18,7 @@ enum class ShapeChannel : std::uint8_t
 {
     DEBUG = 1u << 0u,
     GIZMOS = 1u << 1u,
+    TOOLS = 1u << 2u,
 };
 
 using ShapeChannelMask = std::uint8_t;

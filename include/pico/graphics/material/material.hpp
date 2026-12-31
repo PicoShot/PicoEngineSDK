@@ -2,6 +2,7 @@
 
 #include <pico/core/api.hpp>
 #include <pico/core/result.hpp>
+#include <pico/graphics/material/detail/texture_use.hpp>
 #include <pico/graphics/shader/shader_reflection.hpp>
 #include <pico/graphics/shader/uniform_setters.hpp>
 #include <pico/graphics/texture/texture.hpp>
@@ -65,14 +66,14 @@ public:
     Material(const Material&) = delete;
     Material& operator=(const Material&) = delete;
 
-    const ShaderUniform* set_uniform(std::string_view name, ShaderDataType type, const void* value);
-    [[nodiscard]] bool get_uniform(std::string_view name, ShaderDataType type, void* out) const noexcept;
-    void set_texture(std::string_view name, TextureRef texture);
-    void set_sampler(std::string_view name, SamplerType sampler);
-    void reset(std::string_view name);
-    [[nodiscard]] bool overrides(std::string_view name) const noexcept;
-    [[nodiscard]] TextureRef texture(std::string_view name) const noexcept;
-    [[nodiscard]] std::optional<SamplerType> sampler(std::string_view name) const noexcept;
+    const ShaderUniform* set_uniform(StringId id, ShaderDataType type, const void* value);
+    [[nodiscard]] bool get_uniform(StringId id, ShaderDataType type, void* out) const noexcept;
+    void set_texture(StringId id, TextureRef texture);
+    void set_sampler(StringId id, SamplerType sampler);
+    void reset(StringId id);
+    [[nodiscard]] bool overrides(StringId id) const noexcept;
+    [[nodiscard]] TextureRef texture(StringId id) const noexcept;
+    [[nodiscard]] std::optional<SamplerType> sampler(StringId id) const noexcept;
 
     void set_alpha_mode(AlphaMode mode);
     void reset_alpha_mode();
@@ -85,7 +86,6 @@ public:
     [[nodiscard]] bool overrides_double_sided() const noexcept { return double_sided_.has_value(); }
 
     [[nodiscard]] std::string_view shader() const noexcept { return shader_; }
-    [[nodiscard]] bool uses_feature(std::string_view feature) const noexcept;
     [[nodiscard]] const MaterialRef& parent() const noexcept { return parent_; }
     [[nodiscard]] const ShaderBlock* properties() const noexcept;
     [[nodiscard]] std::uint64_t revision() const noexcept { return revision_; }
@@ -101,20 +101,22 @@ private:
     void advance_state_revision();
     void advance_own_state_revision();
     [[nodiscard]] Result<> select_variant();
+    void refresh_variant();
 
     std::string shader_;
     std::shared_ptr<detail::ShaderVariants> variants_;
     std::shared_ptr<detail::ShaderProgram> program_;
     ShaderFeatureMask features_ = 0;
+    bool is_variant_stale_ = false;
     MaterialRef parent_;
     std::vector<Material*> children_;
     std::unique_ptr<detail::MaterialValues> values_;
     const TextureLibrary* textures_ = nullptr;
     detail::MaterialBuffer* buffer_ = nullptr;
     std::uint32_t record_offset_ = 0;
-    std::uint32_t buffer_index_ = 0;
     std::uint32_t dirty_index_ = std::numeric_limits<std::uint32_t>::max();
     std::uint64_t uploaded_revision_ = UINT64_MAX;
+    std::vector<detail::TextureUse> texture_uses_;
     std::optional<AlphaMode> alpha_mode_;
     std::optional<bool> double_sided_;
     std::uint64_t state_revision_ = 0;

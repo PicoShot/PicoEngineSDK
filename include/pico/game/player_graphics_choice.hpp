@@ -20,6 +20,7 @@ struct PlayerGraphicsChoice
     std::optional<GraphicsQuality> quality;
     std::optional<AntiAliasingOptions> anti_aliasing;
     std::optional<UpscalingOptions> upscaling;
+    std::optional<FrameGenerationMode> frame_generation;
     std::optional<WindowMode> window_mode;
     std::optional<bool> vsync;
     std::optional<bool> low_latency;

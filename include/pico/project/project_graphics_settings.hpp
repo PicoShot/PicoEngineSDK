@@ -24,6 +24,7 @@ struct ProjectGraphicsSettings
     bool occlusion_culling = true;
     bool include_fsr = false;
     UpscalingOptions upscaling;
+    FrameGenerationMode frame_generation = FrameGenerationMode::OFF;
     bool lod_enabled = true;
     float lod_pixel_error = 1.5f;
     int texture_memory_percent = MAX_TEXTURE_MEMORY_PERCENT;

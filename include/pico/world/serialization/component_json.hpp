@@ -35,8 +35,8 @@ void replace_links(std::vector<SceneBlueprint::Link>& links, const ComponentInfo
 [[nodiscard]] bool is_missing_link(const JsonValue& saved);
 [[nodiscard]] Result<> write_field(JsonWriter& json, const reflect::FieldInfo& field, const void* object);
 [[nodiscard]] PICO_API Result<> write_fields(JsonWriter& json, const reflect::TypeInfo& type, const void* value);
-[[nodiscard]] Result<> read_fields(const reflect::TypeInfo& type, void* value, const JsonValue& json,
-                                   std::vector<UnreadField>* unread = nullptr,
-                                   std::vector<UnreadLink>* links = nullptr);
+[[nodiscard]] PICO_API Result<> read_fields(const reflect::TypeInfo& type, void* value, const JsonValue& json,
+                                            std::vector<UnreadField>* unread = nullptr,
+                                            std::vector<UnreadLink>* links = nullptr);
 
 }

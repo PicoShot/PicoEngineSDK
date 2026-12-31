@@ -19,7 +19,9 @@ namespace pico
 namespace detail
 {
 class DrawBatches;
+class MaterialUsers;
 struct GpuObjectData;
+struct GpuTransform;
 struct RenderSceneAccess;
 }
 
@@ -42,6 +44,17 @@ struct RenderObjectDesc
     OutlineStyle outline = OutlineStyle::NONE;
 };
 
+struct RenderTerrainDesc
+{
+    MaterialRef material;
+    Vec3 position{0.0f};
+    std::uint32_t pick_id = 0;
+    RenderLayer layer;
+    OutlineStyle outline = OutlineStyle::NONE;
+
+    bool operator==(const RenderTerrainDesc&) const = default;
+};
+
 class PICO_API RenderScene
 {
 public:
@@ -52,9 +65,10 @@ public:
     RenderScene& operator=(const RenderScene&) = delete;
 
     [[nodiscard]] Result<RenderObjectId> add(const RenderObjectDesc& desc);
+    [[nodiscard]] Result<RenderObjectId> add_terrain(const RenderTerrainDesc& desc);
     void remove(RenderObjectId id);
     [[nodiscard]] bool contains(RenderObjectId id) const noexcept;
-    [[nodiscard]] std::size_t size() const noexcept { return live_count_; }
+    [[nodiscard]] std::size_t size() const noexcept { return mesh_count_; }
 
     void set_transform(RenderObjectId id, const Mat4& transform);
     void set_mesh(RenderObjectId id, MeshRef mesh);
@@ -72,7 +86,6 @@ private:
     {
         MeshRef mesh;
         MaterialRef material;
-        std::uint64_t material_state_revision = 0;
         std::uint32_t generation = 0;
         std::uint32_t pick_id = 0;
         RenderLayer layer;
@@ -83,7 +96,9 @@ private:
         bool alive = false;
     };
 
-    [[nodiscard]] static std::uint32_t gpu_flags(const Object& object) noexcept;
+    [[nodiscard]] Result<RenderObjectId> add_object(Object added, const Mat4& transform);
+    [[nodiscard]] std::uint32_t take_slot();
+    [[nodiscard]] std::uint32_t gpu_flags(std::uint32_t index) const noexcept;
     [[nodiscard]] Object* find(RenderObjectId id, const char* operation);
     void mark_dirty(std::uint32_t index);
     void add_transparent(std::uint32_t index);
@@ -94,6 +109,7 @@ private:
 
     std::vector<Object> objects_;
     std::vector<detail::GpuObjectData> gpu_data_;
+    std::vector<detail::GpuTransform> previous_worlds_;
     std::vector<std::uint32_t> free_slots_;
     std::vector<std::uint32_t> dirty_;
     std::vector<std::uint8_t> is_dirty_;
@@ -102,9 +118,9 @@ private:
     std::vector<std::uint32_t> taken_dirty_;
     std::vector<std::uint32_t> transparent_slots_;
     std::vector<std::uint32_t> transparent_pos_;
-    std::uint64_t material_state_epoch_ = 0;
-    std::size_t live_count_ = 0;
+    std::size_t mesh_count_ = 0;
     std::size_t outlined_count_ = 0;
+    std::unique_ptr<detail::MaterialUsers> material_users_;
     std::unique_ptr<detail::DrawBatches> batches_;
 };
 

@@ -23,6 +23,12 @@ enum class AssetKind : std::uint8_t
 
 [[nodiscard]] PICO_API std::string_view asset_kind_name(AssetKind kind) noexcept;
 
+struct AssetIdentity
+{
+    AssetId id;
+    AssetKind kind{};
+};
+
 struct AssetEntry
 {
     AssetId id;
@@ -45,6 +51,7 @@ public:
     [[nodiscard]] const AssetEntry* find(AssetId id) const noexcept;
     [[nodiscard]] const AssetEntry* find(StringId path) const noexcept;
     [[nodiscard]] std::span<const AssetEntry> entries() const noexcept { return entries_; }
+    void set_size(AssetId id, std::uint64_t size) noexcept;
 
 private:
     std::vector<AssetEntry> entries_;

@@ -28,3 +28,5 @@
 #include <pico/world/components/rendering/post_process_volume.hpp>
 #include <pico/world/components/rendering/reflection_probe.hpp>
 #include <pico/world/components/rendering/spot_light.hpp>
+#include <pico/world/components/rendering/water.hpp>
+#include <pico/world/components/terrain/terrain.hpp>

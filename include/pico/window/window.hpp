@@ -2,10 +2,9 @@
 
 #include <pico/core/api.hpp>
 #include <pico/core/result.hpp>
+#include <pico/window/file_dialog.hpp>
 #include <pico/window/window_types.hpp>
 
-#include <filesystem>
-#include <functional>
 #include <memory>
 #include <optional>
 #include <string_view>
@@ -39,8 +38,7 @@ public:
     [[nodiscard]] Result<> maximize();
     [[nodiscard]] Result<> restore();
     [[nodiscard]] Result<> center();
-    void show_open_folder_dialog(std::string_view default_location,
-                                 std::function<void(std::optional<std::filesystem::path>)> on_complete);
+    void show_file_dialog(const FileDialog& dialog, const FileDialogCallback& on_complete);
 
 private:
     friend class WindowSystem;

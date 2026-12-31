@@ -1,7 +1,9 @@
 #pragma once
 
 #include <pico/core/api.hpp>
+#include <pico/core/hash.hpp>
 #include <pico/graphics/shader/surface_pass.hpp>
+#include <pico/graphics/texture/builtin_texture.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -99,32 +101,48 @@ struct ShaderUniformHints
     bool operator==(const ShaderUniformHints&) const = default;
 };
 
+struct ShaderUniformMotion
+{
+    float metres = 0.0f;
+    float sway = 0.0f;
+
+    [[nodiscard]] bool moves_surface() const noexcept { return metres > 0.0f || sway > 0.0f; }
+    bool operator==(const ShaderUniformMotion&) const = default;
+};
+
+using ShaderFeatureMask = std::uint32_t;
+
 struct ShaderUniform
 {
     std::string name;
+    StringId id{};
     ShaderDataType type = ShaderDataType::FLOAT;
     std::uint32_t offset = 0;
     std::uint32_t size = 0;
     std::uint32_t array_count = 0;
     std::uint32_t array_stride = 0;
     ShaderUniformHints hints;
+    ShaderUniformMotion motion;
     ShaderPropertyPresentation presentation;
     std::string feature;
+    ShaderFeatureMask feature_mask = 0;
     bool operator==(const ShaderUniform&) const = default;
 };
 
 struct ShaderResource
 {
     std::string name;
+    StringId id{};
     ShaderResourceType type = ShaderResourceType::TEXTURE;
     ShaderSlot slot;
     std::uint32_t array_count = 1;
     std::uint32_t offset = 0;
-    std::string default_texture;
+    BuiltinTexture default_texture = BuiltinTexture::WHITE;
     ShaderTextureUsage texture_usage = ShaderTextureUsage::ANY;
     std::uint32_t element_stride = 0;
     ShaderPropertyPresentation presentation;
     std::string feature;
+    ShaderFeatureMask feature_mask = 0;
     bool operator==(const ShaderResource&) const = default;
 };
 
@@ -136,10 +154,15 @@ struct ShaderBlock
     ShaderSlot constant_buffer;
     std::vector<ShaderUniform> uniforms;
     std::vector<ShaderResource> resources;
+    std::vector<StringId> uniform_ids;
+    std::vector<StringId> resource_ids;
     std::vector<std::byte> defaults;
 
-    [[nodiscard]] PICO_API const ShaderUniform* find_uniform(std::string_view uniform) const noexcept;
-    [[nodiscard]] PICO_API const ShaderResource* find_resource(std::string_view resource) const noexcept;
+    PICO_API void add(ShaderUniform uniform);
+    PICO_API void add(ShaderResource resource);
+    [[nodiscard]] PICO_API const ShaderUniform* find_uniform(StringId id) const noexcept;
+    [[nodiscard]] PICO_API const ShaderResource* find_resource(StringId id) const noexcept;
+    [[nodiscard]] PICO_API std::string describe_unknown(StringId id) const;
     bool operator==(const ShaderBlock&) const = default;
 };
 
@@ -148,8 +171,6 @@ enum class MaterialSurfaceLayout : std::uint8_t
     MESH,
     PBR,
 };
-
-using ShaderFeatureMask = std::uint32_t;
 
 struct ShaderReflection
 {
@@ -160,6 +181,7 @@ struct ShaderReflection
     std::vector<std::string> features;
     bool texture_table = false;
 
+    PICO_API void declare_features(std::vector<std::string> names);
     [[nodiscard]] PICO_API const ShaderBlock* find_block(ShaderSpace space) const noexcept;
     [[nodiscard]] std::uint32_t variant_count() const noexcept { return 1u << features.size(); }
     [[nodiscard]] ShaderFeatureMask all_features() const noexcept { return variant_count() - 1; }

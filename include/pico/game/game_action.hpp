@@ -2,6 +2,7 @@
 
 #include <pico/game/detail/declaration.hpp>
 #include <pico/game/detail/text_literal.hpp>
+#include <pico/input/input_action_path.hpp>
 
 #include <string_view>
 
@@ -18,28 +19,22 @@ struct DeclaredAction
 namespace detail
 {
 
-[[nodiscard]] constexpr bool is_valid_action_path(std::string_view path) noexcept
-{
-    const auto slash = path.find('/');
-    return slash != std::string_view::npos && slash > 0 && slash + 1 < path.size() &&
-           !path.substr(slash + 1).contains('/');
-}
-
 template <TextLiteral Path, TextLiteral File, int Line> struct ActionUse
 {
     static_assert(is_valid_action_path(Path.view()),
                   "PICO_ACTION needs the map and the action, such as \"Driving/Throttle\"");
 
-    static constexpr auto PATH = Path;
+    static constexpr auto TEXT = Path;
+    static constexpr InputActionPath PATH{TEXT.view()};
     static inline const Declaration<DeclaredAction> declaration{
-        {.path = PATH.view(), .file = File.view(), .line = Line}};
+        {.path = TEXT.view(), .file = File.view(), .line = Line}};
 };
 
-template <TextLiteral Path, TextLiteral File, int Line> [[nodiscard]] std::string_view use_action() noexcept
+template <TextLiteral Path, TextLiteral File, int Line> [[nodiscard]] InputActionPath use_action() noexcept
 {
     using Use = ActionUse<Path, File, Line>;
     static_cast<void>(&Use::declaration);
-    return Use::PATH.view();
+    return Use::PATH;
 }
 
 }

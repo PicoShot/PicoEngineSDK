@@ -9,6 +9,7 @@ namespace pico
 {
 
 inline constexpr std::uint32_t MAX_MESH_LODS = 8;
+inline constexpr std::uint32_t MAX_MESH_PARTS = 64;
 
 struct LodSettings
 {

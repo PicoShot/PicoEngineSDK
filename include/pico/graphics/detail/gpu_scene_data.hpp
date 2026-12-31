@@ -1,5 +1,7 @@
 #pragma once
 
+#include <pico/graphics/detail/gpu_transform.hpp>
+#include <pico/graphics/mesh/vertex_grid.hpp>
 #include <pico/math/types.hpp>
 
 #include <array>
@@ -19,12 +21,11 @@ inline constexpr std::uint32_t OBJECT_ALPHA_BLEND = 3u;
 inline constexpr std::uint32_t OBJECT_FLAG_DOUBLE_SIDED = 4u;
 inline constexpr std::uint32_t OBJECT_FLAG_HAS_PBR_SURFACE = 8u;
 inline constexpr std::uint32_t OBJECT_FLAG_SAMPLES_PBR_NORMAL_MAP = 16u;
-inline constexpr std::uint32_t OBJECT_FLAG_SAMPLES_PBR_METALLIC_ROUGHNESS_MAP = 32u;
 inline constexpr std::uint32_t OBJECT_FLAG_NOT_PICKABLE = 64u;
 inline constexpr std::uint32_t OBJECT_FLAG_OUTLINED = 128u;
 inline constexpr std::uint32_t OBJECT_FLAG_SECONDARY_OUTLINE = 256u;
 inline constexpr std::uint32_t OBJECT_FLAG_MOVING = 512u;
-inline constexpr std::uint32_t OBJECT_BOUNDS_PADDING_SHIFT = 10u;
+inline constexpr std::uint32_t OBJECT_SURFACE_REACH_SHIFT = 10u;
 inline constexpr std::uint32_t OBJECT_FLAG_ANIMATED_SURFACE = 1u << 26u;
 inline constexpr std::uint32_t OBJECT_RENDER_LAYER_SHIFT = 27u;
 
@@ -34,6 +35,7 @@ inline constexpr std::uint32_t SCREEN_EFFECT_INDIRECT_DIFFUSE = 4u;
 inline constexpr std::uint32_t SCREEN_EFFECT_VOXEL_CONES = 8u;
 inline constexpr std::uint32_t SCREEN_EFFECT_VOLUMETRIC_FOG = 16u;
 inline constexpr std::uint32_t SCREEN_EFFECT_TEMPORAL_RESOLVE = 32u;
+inline constexpr std::uint32_t SCREEN_EFFECT_DISTANCE_HAZE = 64u;
 
 struct GpuViewData
 {
@@ -55,8 +57,7 @@ struct GpuViewData
 
 struct GpuObjectData
 {
-    Mat4 world;
-    Mat4 prev_world;
+    GpuTransform world;
     std::uint32_t material = 0;
     std::uint32_t mesh = 0;
     std::uint32_t batch = NO_BATCH;
@@ -76,6 +77,34 @@ struct GpuMeshData
     Vec4 bounds_extent{0.0f};
     Vec4 lod_errors_0{0.0f};
     Vec4 lod_errors_1{0.0f};
+    VertexGrid grid;
+};
+
+struct GpuDrawTemplate
+{
+    std::uint32_t index_count = 0;
+    std::uint32_t first_index = 0;
+    std::uint32_t first_instance = 0;
+    std::uint32_t fills_backward = 0;
+    std::uint32_t room = 0;
+    std::uint32_t first_part = 0;
+    std::uint32_t part_count = 0;
+    Vec3 center{0.0f};
+    Vec3 extent{0.0f};
+};
+
+struct GpuFirstTriangles
+{
+    std::uint32_t even_level = 0;
+    std::uint32_t odd_level = 0;
+};
+
+struct GpuSplitObject
+{
+    std::uint32_t packed_object = 0;
+    std::uint32_t command = 0;
+    std::uint32_t list = 0;
+    std::array<std::uint32_t, 2> parts{};
 };
 
 struct GpuDrawCommand
@@ -152,10 +181,11 @@ inline constexpr std::uint32_t SHADOW_VIEW_CAMERA_LOD = 8u;
 struct GpuShadowView
 {
     Mat4 view_projection{1.0f};
+    Vec4 seen_from{0.0f, 1.0f, 0.0f, 0.0f};
     float texel_size = 0.0f;
     std::uint32_t flags = 0;
     std::uint32_t caster_layers = 0;
-    std::uint32_t padding0 = 0;
+    std::uint32_t receiver_area = 0;
 };
 
 inline constexpr std::uint32_t MAX_REFLECTION_PROBES = 128;
@@ -178,14 +208,15 @@ struct GpuReflectionProbe
 };
 
 static_assert(sizeof(GpuViewData) == 400);
-static_assert(sizeof(GpuObjectData) == 144);
-static_assert(sizeof(GpuMeshData) == 80);
+static_assert(sizeof(GpuObjectData) == 64);
+static_assert(sizeof(GpuMeshData) == 112);
+static_assert(sizeof(GpuDrawTemplate) == 52);
 static_assert(sizeof(GpuDrawCommand) == 20);
 static_assert(sizeof(GpuDirectionalLight) == 48);
 static_assert(sizeof(GpuLocalLight) == 64);
 static_assert(sizeof(GpuShadowCascade) == 128);
 static_assert(sizeof(GpuLocalShadow) == 96);
-static_assert(sizeof(GpuShadowView) == 80);
+static_assert(sizeof(GpuShadowView) == 96);
 static_assert(sizeof(GpuReflectionProbe) == 128);
 
 }

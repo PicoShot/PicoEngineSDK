@@ -1,21 +1,18 @@
 #pragma once
 
-#include <pico/graphics/sky/cloud_sky.hpp>
+#include <pico/graphics/sky/sky.hpp>
 
 #include <glm/ext/vector_double2.hpp>
 
 namespace pico::detail
 {
 
-class CloudDrift
+struct CloudDrift
 {
-public:
-    void advance(const CloudSettings& clouds, double seconds) noexcept;
+    glm::dvec2 clouds{0.0};
+    glm::dvec2 high_clouds{0.0};
 
-    [[nodiscard]] glm::dvec2 meters() const noexcept { return meters_; }
-
-private:
-    glm::dvec2 meters_{0.0};
+    void advance(const SkyLayers& layers, double seconds) noexcept;
 };
 
 }

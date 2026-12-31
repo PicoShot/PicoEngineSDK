@@ -27,10 +27,17 @@ struct ComponentInfo
     bool (*has)(const Entity& entity) = nullptr;
     void (*read)(const Entity& entity, void* destination) = nullptr;
     void (*write)(Entity& entity, const void* source) = nullptr;
+    void (*add)(Entity& entity, const void* source) = nullptr;
     void (*add_default)(Entity& entity) = nullptr;
     void (*remove)(Entity& entity) = nullptr;
 
     [[nodiscard]] bool addable() const noexcept { return add_default != nullptr; }
+
+    void add_or_write(Entity& entity, const void* source) const
+    {
+        const auto set = add && !has(entity) ? add : write;
+        set(entity, source);
+    }
 };
 
 class PICO_API ComponentRegistry
@@ -104,6 +111,7 @@ const ComponentInfo& ComponentRegistry::register_component(UnknownFields unknown
     {
         info.read = [](const Entity& entity, void* destination) { *static_cast<T*>(destination) = entity.get<T>(); };
         info.write = [](Entity& entity, const void* source) { entity.replace<T>(*static_cast<const T*>(source)); };
+        info.add = [](Entity& entity, const void* source) { entity.add<T>(*static_cast<const T*>(source)); };
         info.add_default = [](Entity& entity) { entity.add<T>(); };
         info.remove = [](Entity& entity) { entity.remove<T>(); };
     }

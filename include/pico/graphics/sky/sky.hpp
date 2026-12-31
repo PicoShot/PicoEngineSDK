@@ -4,6 +4,7 @@
 #include <pico/graphics/sky/cloud_sky.hpp>
 #include <pico/graphics/sky/cubemap_sky.hpp>
 #include <pico/graphics/sky/gradient_sky.hpp>
+#include <pico/graphics/sky/high_cloud_sky.hpp>
 #include <pico/graphics/sky/night_sky.hpp>
 #include <pico/graphics/sky/panorama_sky.hpp>
 #include <pico/reflection/describe.hpp>
@@ -27,6 +28,7 @@ struct SkyLayers
     StarSettings stars;
     MoonSettings moon;
     CloudSettings clouds;
+    HighCloudSettings high_clouds;
 
     bool operator==(const SkyLayers&) const = default;
 };
@@ -41,6 +43,19 @@ struct Sky
     SkyLayers layers;
 
     [[nodiscard]] bool visible() const noexcept { return mode != SkyMode::NONE; }
+    [[nodiscard]] bool hides_far_ground() const noexcept
+    {
+        return mode == SkyMode::ATMOSPHERE && atmosphere.distance_haze > 0.0f;
+    }
+    [[nodiscard]] bool shows_clouds() const noexcept
+    {
+        return visible() && layers.clouds.enabled && layers.clouds.density > 0.0f;
+    }
+    [[nodiscard]] bool shows_high_clouds() const noexcept
+    {
+        const auto& high = layers.high_clouds;
+        return visible() && high.enabled && high.density > 0.0f && high.coverage > 0.0f;
+    }
     [[nodiscard]] bool uses_images() const noexcept { return mode == SkyMode::PANORAMA || mode == SkyMode::CUBEMAP; }
 
     bool operator==(const Sky&) const = default;

@@ -21,6 +21,8 @@ class MaterialStream;
 class MeshLibrary;
 class ModelAssets;
 class PrefabSource;
+class TerrainAssets;
+class LoadedTerrain;
 class World;
 struct SceneAssets;
 struct SceneBlueprint;
@@ -34,6 +36,7 @@ struct SceneContentServices
     MaterialLibrary* material_library = nullptr;
     MaterialPipelines* pipelines = nullptr;
     PrefabSource* prefabs = nullptr;
+    TerrainAssets* terrains = nullptr;
 };
 
 class PICO_API SceneContent
@@ -50,7 +53,7 @@ public:
     [[nodiscard]] bool update(World& world);
 
     [[nodiscard]] Result<ModelHandle> track_model(AssetId id);
-    [[nodiscard]] std::size_t loading_count() const { return stream_.loading_count() + streamed_materials_.size(); }
+    [[nodiscard]] std::size_t loading_count() const;
     [[nodiscard]] bool prepare_pipelines() const;
     [[nodiscard]] SceneModels& models() noexcept { return models_; }
     [[nodiscard]] const SceneModels& models() const noexcept { return models_; }
@@ -58,12 +61,14 @@ public:
 private:
     void request_models(const std::set<AssetId>& models);
     void load_materials(const std::set<AssetId>& materials, AssetId scene);
+    void request_terrains(const std::set<AssetId>& terrains);
     void stream_materials(const std::set<AssetId>& materials, AssetId scene);
 
     SceneContentServices services_;
     SceneModels models_;
     SceneModelStream stream_;
     std::map<AssetId, std::shared_ptr<const MaterialSlot>> streamed_materials_;
+    std::map<AssetId, std::shared_ptr<LoadedTerrain>> terrains_;
 };
 
 }

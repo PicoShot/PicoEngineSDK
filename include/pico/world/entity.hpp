@@ -61,11 +61,11 @@ public:
     void set_scale(const Vec3& scale);
 
     [[nodiscard]] Pose world_pose() const;
-    [[nodiscard]] Vec3 world_position() const { return world_pose().position; }
-    [[nodiscard]] Quat world_rotation() const { return world_pose().rotation; }
-    [[nodiscard]] Vec3 forward() const { return world_pose().forward(); }
-    [[nodiscard]] Vec3 right() const { return world_pose().right(); }
-    [[nodiscard]] Vec3 up() const { return world_pose().up(); }
+    [[nodiscard]] Vec3 world_position() const;
+    [[nodiscard]] Quat world_rotation() const;
+    [[nodiscard]] Vec3 forward() const { return Pose{.rotation = world_rotation()}.forward(); }
+    [[nodiscard]] Vec3 right() const { return Pose{.rotation = world_rotation()}.right(); }
+    [[nodiscard]] Vec3 up() const { return Pose{.rotation = world_rotation()}.up(); }
     void set_world_position(const Vec3& position);
     void set_world_rotation(const Quat& rotation);
     void set_world_pose(const Vec3& position, const Quat& rotation);

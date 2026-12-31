@@ -1,6 +1,7 @@
 #pragma once
 
 #include <pico/core/api.hpp>
+#include <pico/core/hash.hpp>
 #include <pico/core/linear_arena.hpp>
 #include <pico/core/result.hpp>
 #include <pico/graphics/render_graph/render_graph_types.hpp>
@@ -39,12 +40,12 @@ class PICO_API RgBuilder
 public:
     [[nodiscard]] RgTexture create_texture(const RgTextureDesc& desc);
     [[nodiscard]] RgBuffer create_buffer(const RgBufferDesc& desc);
-    RgTexture bind_texture(std::string_view name, RgTexture texture);
-    RgTexture bind_texture_mip(std::string_view name, RgTexture texture, std::uint32_t mip);
-    RgTexture bind_rw_texture(std::string_view name, RgTexture texture, std::uint32_t mip = 0);
-    void bind_sampler(std::string_view name, SamplerType sampler);
-    RgBuffer bind_buffer(std::string_view name, RgBuffer buffer);
-    RgBuffer bind_rw_buffer(std::string_view name, RgBuffer buffer);
+    RgTexture bind_texture(StringId id, RgTexture texture);
+    RgTexture bind_texture_mip(StringId id, RgTexture texture, std::uint32_t mip);
+    RgTexture bind_rw_texture(StringId id, RgTexture texture, std::uint32_t mip = 0);
+    void bind_sampler(StringId id, SamplerType sampler);
+    RgBuffer bind_buffer(StringId id, RgBuffer buffer);
+    RgBuffer bind_rw_buffer(StringId id, RgBuffer buffer);
     void read(RgTexture texture);
     void write(RgTexture texture);
     void read(RgBuffer buffer);
@@ -55,6 +56,7 @@ public:
     void set_read_only_depth_target(RgTexture target);
     void set_side_effect() noexcept;
     void set_draw_group(RgDrawGroup group) noexcept;
+    void set_records_outside_graph() noexcept;
 
 private:
     friend class RenderGraph;
@@ -141,7 +143,7 @@ private:
 
     struct Binding
     {
-        std::string_view name;
+        StringId id{};
         BindingKind kind = BindingKind::TEXTURE;
         std::uint32_t resource = RG_INVALID_INDEX;
         SamplerType sampler = SamplerType::LINEAR_CLAMP;
@@ -163,6 +165,7 @@ private:
         RgDepthTarget depth_target;
         RgDrawGroup draw_group = RgDrawGroup::SCENE;
         bool side_effect = false;
+        bool records_outside_graph = false;
         bool culled = false;
     };
 

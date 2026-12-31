@@ -16,6 +16,7 @@ struct Prefab;
 class ReflectionPicture;
 struct SceneDocument;
 struct Sound;
+struct TerrainDocument;
 struct TextureAsset;
 
 enum class AssetRefType : std::uint8_t
@@ -29,6 +30,7 @@ enum class AssetRefType : std::uint8_t
     PREFAB,
     SOUND,
     AUDIO_CLIP,
+    TERRAIN,
 };
 
 namespace detail
@@ -69,6 +71,10 @@ template <> struct AssetRefTypeOf<Sound>
 template <> struct AssetRefTypeOf<AudioClip>
 {
     static constexpr auto VALUE = AssetRefType::AUDIO_CLIP;
+};
+template <> struct AssetRefTypeOf<TerrainDocument>
+{
+    static constexpr auto VALUE = AssetRefType::TERRAIN;
 };
 }
 

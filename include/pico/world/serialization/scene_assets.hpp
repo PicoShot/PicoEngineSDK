@@ -18,6 +18,7 @@ struct SceneAssets
     std::set<AssetId> models;
     std::set<AssetId> materials;
     std::set<AssetId> prefabs;
+    std::set<AssetId> terrains;
 
     void add(const SceneAssets& other);
 };

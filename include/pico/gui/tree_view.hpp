@@ -79,21 +79,18 @@ public:
     void select(std::size_t index, bool additive = false, bool range = false);
     void set_selection(std::span<const TreeId> ids);
     void reveal(TreeId id);
-    void clear_selection() noexcept
-    {
-        selection_.clear();
-        primary_.reset();
-        anchor_.reset();
-    }
+    void clear_selection() noexcept;
     void set_expanded(TreeId id, bool open);
     bool expanded(TreeId id) const { return expanded_.contains(id); }
     bool selected(TreeId id) const { return selection_.contains(id); }
     bool locked(TreeId id) const { return locks_.contains(id); }
     std::size_t selection_size() const { return selection_.size(); }
+    std::uint64_t selection_revision() const { return selection_revision_; }
     std::optional<std::size_t> primary() const { return primary_; }
     bool can_move(std::size_t index, std::optional<std::size_t> parent) const;
     void remember_order(const TreeEdit& move);
     bool has_custom_order() const { return !ranks_.empty(); }
+    std::uint64_t order_revision() const { return order_revision_; }
     std::size_t sibling_rank(TreeId id) const;
     TreeEdit draw(const char* key, const std::function<TreeItem(std::size_t)>& describe,
                   const TreeExternalDrop& external = {}, const TreeMenu& menu = {});
@@ -132,6 +129,7 @@ private:
     std::vector<std::size_t> rows_;
     std::unordered_set<TreeId> expanded_, selection_, locks_;
     std::optional<std::size_t> primary_, anchor_, editing_, folding_, scroll_target_;
+    std::uint64_t selection_revision_ = 0, order_revision_ = 0;
     float progress_ = 1;
     bool dirty_ = true, focus_edit_ = false;
     std::string buffer_;

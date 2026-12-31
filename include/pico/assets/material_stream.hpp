@@ -47,6 +47,7 @@ public:
     MaterialStream& operator=(const MaterialStream&) = delete;
 
     [[nodiscard]] MaterialHandle acquire(AssetId id);
+    [[nodiscard]] TextureHandle acquire_texture(AssetId id);
     void update();
 
 private:

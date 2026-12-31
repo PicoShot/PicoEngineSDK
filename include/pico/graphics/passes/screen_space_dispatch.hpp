@@ -1,23 +1,16 @@
 #pragma once
 
 #include <pico/core/geometry.hpp>
-#include <pico/graphics/render_graph/render_graph_types.hpp>
 #include <pico/math/types.hpp>
 
 #include <algorithm>
 #include <array>
 #include <bit>
 #include <cstdint>
-#include <string_view>
 
 namespace pico::detail
 {
 
-inline constexpr std::uint32_t VIEW_DEPTH_MIPS = 5;
-inline constexpr std::array<std::string_view, VIEW_DEPTH_MIPS> VIEW_DEPTH_OUTPUTS = {"out_z0", "out_z1", "out_z2",
-                                                                                     "out_z3", "out_z4"};
-
-inline constexpr std::uint32_t VIEW_DEPTH_TILE = 16;
 inline constexpr std::array TRACED_PIXELS = {IVec2(0, 0), IVec2(1, 1), IVec2(1, 0), IVec2(0, 1)};
 
 struct GroupCount
@@ -46,14 +39,6 @@ struct GroupCount
 {
     return std::min(limit, static_cast<std::uint32_t>(
                                std::bit_width(static_cast<std::uint32_t>(std::max(size.width, size.height)))));
-}
-
-[[nodiscard]] constexpr RgTextureDesc view_depth_desc(const char* name, Size size) noexcept
-{
-    return {.name = name,
-            .size = size,
-            .format = TextureFormat::R16_FLOAT,
-            .mip_count = mip_chain_length(size, VIEW_DEPTH_MIPS)};
 }
 
 [[nodiscard]] inline IVec2 to_vector(Size size) noexcept

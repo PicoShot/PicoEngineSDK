@@ -1,6 +1,7 @@
 #pragma once
 
 #include <pico/core/api.hpp>
+#include <pico/core/hash.hpp>
 #include <pico/core/signal.hpp>
 #include <pico/input/action_type.hpp>
 #include <pico/input/input_binding.hpp>
@@ -70,6 +71,7 @@ public:
 
     [[nodiscard]] const std::string& name() const noexcept { return name_; }
     [[nodiscard]] std::string path() const;
+    [[nodiscard]] StringId path_id() const noexcept;
     [[nodiscard]] ActionType type() const noexcept { return type_; }
     [[nodiscard]] InputActionMap& map() const noexcept { return map_; }
 

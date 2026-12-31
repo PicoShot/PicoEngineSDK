@@ -3,6 +3,7 @@
 #include <pico/core/api.hpp>
 #include <pico/graphics/lod.hpp>
 #include <pico/graphics/mesh/vertex.hpp>
+#include <pico/math/aabb.hpp>
 #include <pico/math/types.hpp>
 
 #include <array>
@@ -11,6 +12,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace pico
 {
@@ -24,12 +26,6 @@ class MeshTable;
 struct MeshAccess;
 struct MeshPlacement;
 }
-
-struct Aabb
-{
-    Vec3 min{0.0f};
-    Vec3 max{0.0f};
-};
 
 class PICO_API Mesh
 {
@@ -49,12 +45,16 @@ public:
         return lods_[level < lod_count_ ? level : lod_count_ - 1u];
     }
     [[nodiscard]] std::span<const MeshLod> lods() const noexcept { return std::span(lods_).first(lod_count_); }
+    [[nodiscard]] std::span<const MeshPart> parts(const MeshLod& level) const noexcept
+    {
+        return std::span(parts_).subspan(level.first_part, level.part_count);
+    }
     [[nodiscard]] const Aabb& bounds() const noexcept { return bounds_; }
     [[nodiscard]] const std::shared_ptr<const CollisionMesh>& collision() const noexcept { return collision_; }
 
 private:
     friend struct detail::MeshAccess;
-    Mesh(std::string name, const Aabb& bounds, const detail::MeshPlacement& placement) noexcept;
+    Mesh(std::string name, const Aabb& bounds, detail::MeshPlacement placement) noexcept;
 
     std::string name_;
     Aabb bounds_;
@@ -68,6 +68,7 @@ private:
     std::uint32_t table_index_;
     std::uint32_t lod_count_;
     std::array<MeshLod, MAX_MESH_LODS> lods_{};
+    std::vector<MeshPart> parts_;
 };
 
 using MeshRef = std::shared_ptr<const Mesh>;

@@ -4,6 +4,7 @@
 #include <pico/core/assert.hpp>
 #include <pico/world/components.hpp>
 #include <pico/world/detail/fixed_step_interpolator.hpp>
+#include <pico/world/detail/transform_propagator.hpp>
 #include <pico/world/detail/world_components.hpp>
 #include <pico/world/entity.hpp>
 #include <pico/world/scene_id.hpp>
@@ -24,6 +25,8 @@
 namespace pico
 {
 
+class JobSystem;
+
 namespace detail
 {
 struct WorldAccess;
@@ -38,7 +41,7 @@ struct WorldDesc
 class PICO_API World
 {
 public:
-    explicit World(const WorldDesc& desc = {});
+    explicit World(const WorldDesc& desc = {}, JobSystem* jobs = nullptr);
     ~World();
 
     World(const World&) = delete;
@@ -135,6 +138,7 @@ private:
     std::vector<SceneId> loaded_scenes_;
     bool any_scene_asleep_ = false;
     detail::FixedStepInterpolator interpolator_;
+    detail::TransformPropagator propagator_;
     std::array<PhaseSystems, SYSTEM_PHASE_COUNT> systems_;
     std::vector<entt::entity> scratch_;
     std::vector<entt::entity> stack_;

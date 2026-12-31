@@ -4,6 +4,7 @@
 #include <pico/physics/collision_layers.hpp>
 #include <pico/reflection/describe.hpp>
 #include <pico/world/components/component_categories.hpp>
+#include <pico/world/components/physics/collider_hints.hpp>
 
 namespace pico
 {
@@ -12,6 +13,7 @@ struct CharacterController
 {
     bool enabled = true;
     CollisionLayer layer;
+    bool report_contacts = false;
     Vec3 center{0.0f};
     float radius = 0.35f;
     float height = 1.8f;
@@ -30,6 +32,8 @@ constexpr auto describe(reflect::TypeTag<CharacterController>)
     return reflect::type<CharacterController>(
         "CharacterController", {.display_name = "Character Controller", .category = component_categories::PHYSICS},
         reflect::field<&CharacterController::enabled>("enabled"), reflect::field<&CharacterController::layer>("layer"),
+        reflect::field<&CharacterController::report_contacts>("report_contacts",
+                                                              {.tooltip = collider_hints::REPORT_CONTACTS_TOOLTIP}),
         reflect::field<&CharacterController::center>("center", {.display_step = 0.01f}),
         reflect::field<&CharacterController::radius>("radius", {.display_step = 0.01f}),
         reflect::field<&CharacterController::height>("height", {.display_step = 0.01f}),

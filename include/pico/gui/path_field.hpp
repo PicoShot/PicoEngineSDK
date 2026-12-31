@@ -8,12 +8,12 @@
 namespace pico::gui
 {
 
-struct FolderFieldResult
+struct PathFieldResult
 {
     Interaction input;
     bool browse = false;
 };
 
-PICO_API FolderFieldResult folder_field(const char* label, std::string& folder, const char* placeholder = "");
+PICO_API PathFieldResult path_field(const char* label, std::string& path, const char* placeholder = "");
 
 }

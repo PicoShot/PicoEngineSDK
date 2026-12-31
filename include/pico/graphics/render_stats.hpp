@@ -23,6 +23,16 @@ struct PassDraws
     std::uint32_t gpu_draws = 0;
 };
 
+struct GpuPassWork
+{
+    const char* name = nullptr;
+    std::uint64_t vertices = 0;
+    std::uint64_t triangles = 0;
+    std::uint64_t visible_triangles = 0;
+    std::uint64_t pixels = 0;
+    std::uint64_t compute_threads = 0;
+};
+
 struct DrawStats
 {
     std::uint32_t cpu_requests = 0;
@@ -48,6 +58,7 @@ struct RenderStats
     std::array<std::uint32_t, EXPOSURE_HISTOGRAM_BINS> luminance_histogram{};
     float gpu_frame_ms = 0.0f;
     std::vector<GpuPassTime> gpu_passes;
+    std::vector<GpuPassWork> pass_work;
 };
 
 }

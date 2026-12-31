@@ -14,6 +14,7 @@ class AssetManager;
 [[nodiscard]] Result<AssetEntry> find_material(const AssetManager& assets, const AssetReference& reference);
 [[nodiscard]] Result<AssetEntry> find_physics_material(const AssetManager& assets, const AssetReference& reference);
 [[nodiscard]] Result<AssetEntry> find_sound(const AssetManager& assets, const AssetReference& reference);
+[[nodiscard]] Result<AssetEntry> find_terrain(const AssetManager& assets, const AssetReference& reference);
 [[nodiscard]] Result<AssetEntry> find_input_actions(const AssetManager& assets, const AssetReference& reference);
 
 }

@@ -25,6 +25,11 @@ struct RenderSceneAccess
         return scene.gpu_data_;
     }
 
+    [[nodiscard]] static std::span<const GpuTransform> previous_worlds(const RenderScene& scene) noexcept
+    {
+        return scene.previous_worlds_;
+    }
+
     static void sync_material_states(RenderScene& scene) { scene.sync_material_states(); }
 
     [[nodiscard]] static std::span<const std::uint32_t> transparent_slots(const RenderScene& scene) noexcept
@@ -75,13 +80,13 @@ struct RenderSceneAccess
             return std::nullopt;
         }
         const auto& bounds = object.mesh->bounds();
-        const auto& world = scene.gpu_data_[slot].world;
+        const auto& rows = scene.gpu_data_[slot].world.rows;
         const Vec3 center = (bounds.min + bounds.max) * 0.5f;
         const float radius = glm::length(bounds.max - bounds.min) * 0.5f;
-        const float scale =
-            std::sqrt(std::max({glm::dot(Vec3(world[0]), Vec3(world[0])), glm::dot(Vec3(world[1]), Vec3(world[1])),
-                                glm::dot(Vec3(world[2]), Vec3(world[2]))}));
-        return Vec4(Vec3(world * Vec4(center, 1.0f)), radius * scale + surface_bounds_padding(*object.material));
+        const Vec4 squared_scale = rows[0] * rows[0] + rows[1] * rows[1] + rows[2] * rows[2];
+        const float scale = std::sqrt(std::max({squared_scale.x, squared_scale.y, squared_scale.z}));
+        const float farthest = (glm::length(center) + radius) * scale;
+        return Vec4(Vec4(center, 1.0f) * rows, radius * scale + surface_reach(*object.material).at(farthest));
     }
 
     static void set_moving(RenderScene& scene, std::uint32_t slot, bool is_moving)
@@ -113,7 +118,7 @@ struct RenderSceneAccess
             scene.is_moved_[slot] = 0;
             if (scene.objects_[slot].alive)
             {
-                scene.gpu_data_[slot].prev_world = scene.gpu_data_[slot].world;
+                scene.previous_worlds_[slot] = scene.gpu_data_[slot].world;
                 scene.mark_dirty(slot);
             }
         }

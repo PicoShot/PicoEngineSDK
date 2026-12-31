@@ -1,7 +1,8 @@
 #pragma once
 
-#include <cstddef>
+#include <cstdint>
 #include <string>
+#include <vector>
 
 namespace pico
 {
@@ -14,8 +15,9 @@ struct ShaderReloadFailure
 
 struct ShaderReloadReport
 {
-    std::size_t reloaded = 0;
-    std::size_t rejected = 0;
+    std::uint64_t revision = 0;
+    std::vector<std::string> reloaded;
+    std::vector<ShaderReloadFailure> rejected;
 };
 
 }
